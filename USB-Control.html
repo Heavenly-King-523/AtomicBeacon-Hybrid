@@ -33,4 +33,76 @@ $('flash').onclick=async()=>{
   append('\n寫入完成。請按 RST，重新連接 USB 控制。\n');
  }catch(e){append('\n燒錄失敗：'+e.message+'\n');}finally{try{if(transport)await transport.disconnect();else if(device?.readable)await device.close()}catch(e){append('\n釋放序列埠失敗：'+e.message)}flashing=false;buttons();}
 };
-</script></html>
+</script>
+<script>
+/* Hybrid bilingual UI layer — GPL-3.0-only. Upstream copyright notices retained. */
+(function(){
+"use strict";
+const translationEntries=[["stability.8 · USB / Wi-Fi Control","stability.8 · USB / Wi-Fi 控制"],["Connection","連線"],["Connect USB","USB 連線"],["Disconnect","中斷"],["Open Wi-Fi Control","開啟 Wi-Fi 控制頁"],["Raw USB input (may contain device logs)","USB 原始接收資料（可能包含裝置日誌）"],["Disconnected","尚未連線"],["Close other serial monitors. USB control does not require changing your computer network.","請關閉其他序列監控器。USB 控制不需切換電腦網路。"],["Live Status","即時狀態"],["Refresh Configuration","重新讀取設定"],["Sync Computer Time","同步電腦時間"],["Sync NTP","NTP 同步"],["Time Signal Settings","授時設定"],["WWVB reduced-carrier experiment (8-bit; default precision 1-bit)","WWVB 弱載波實驗（8 bit；預設高精度 1 bit）"],["Protocol","協定"],["Offset (hours)","偏移（小時）"],["Daily Schedule","每日排程"],["Scheduled Start Time","排程時間"],["Scheduled Duration (min)","排程分鐘"],["Manual Broadcast Duration (min)","手動發射分鐘"],["A nonzero offset may shift the watch's UTC reference and all World Time cities. Keep 0 for accurate World Time.","非零時間偏移可能改變手錶內部 UTC 基準，使所有世界時間城市一起偏移。需要正確世界時間時請保持 0。"],["Save Settings","儲存設定"],["Save and Start Broadcast","儲存並開始發射"],["Stop Broadcast","停止發射"],["Wi-Fi Settings","Wi-Fi 設定"],["Password","密碼"],["Save Wi-Fi","儲存 Wi-Fi"],["Enter Setup AP on Next Boot","下次開機進入 Setup AP"],["Reboot","重新啟動"],["First-time setup works over USB without Wi-Fi. For Setup AP, connect to TimeStation-Setup and open http://192.168.4.1/. Reboot to apply settings. Passwords are not stored in the browser.","初次設定也可直接 USB 連線，無需 Wi-Fi。若使用板子 Setup AP，請連接 TimeStation-Setup 後開啟 http://192.168.4.1/。儲存後須重新啟動才會套用。密碼不會寫入瀏覽器儲存空間。"],["System Logs","系統日誌"],["Refresh Now","立即更新"],["Clear Device Logs","清除裝置日誌"],["Copy","複製"],["Pause Refresh","暫停更新"],["Auto Scroll","自動捲動"],["Firmware Update","韌體更新"],["Flash the Windows Builder","直接燒錄 Windows Builder 產生的"],["to the ESP32-C3 at 0x0. Do not use an OTA BIN. The PC needs access to esptool-js; the board does not require Wi-Fi.","至 ESP32-C3 的 0x0。請勿選擇 OTA BIN。電腦須能下載 esptool-js；板子不需要 Wi-Fi。"],["Start USB Flash","開始 USB 燒錄"],["Stop broadcast and disconnect USB control. To enter download mode, hold BOOT, tap RST, then release BOOT. Flashing may overwrite settings; back up Wi-Fi and schedules. Press RST and reconnect when done.","先停止發射並中斷控制連線；若無法進入下載模式，按住 BOOT、按一下 RST、放開 BOOT，再重試。燒錄可能覆蓋設定分割區，請先備份 Wi-Fi 與排程設定。完成後按 RST 並重新連線。"],["USB disconnected","已中斷 USB"],["USB connected","USB 已連線"],["Wi-Fi saved; reboot to apply","Wi-Fi 已儲存，請重新啟動"],["Operation completed","操作完成"],["Enter a valid IPv4 address","請輸入 IPv4 位址"],["Enter a scheduled start time","請輸入排程時間"],["Use Edge or Chrome with Web Serial support","請使用支援 Web Serial 的 Edge / Chrome"],["Select a factory BIN, not an OTA BIN","請選擇 factory BIN，不可使用 OTA BIN"],["Clear shared USB and Wi-Fi device logs?","清除 USB 與 Wi-Fi 共用的裝置日誌？"],["Reboot device?","重新啟動裝置？"]];
+const enToZh=new Map(translationEntries);
+const zhToEn=new Map(translationEntries.map(([en,zh])=>[zh,en]));
+const key="atomicbeacon.language";
+let language;
+try{language=localStorage.getItem(key)}catch(e){}
+if(language!=="en" && language!=="zh-TW")language=/^zh\b/i.test(navigator.language||"")?"zh-TW":"en";
+const ignored=new Set(["SCRIPT","STYLE","NOSCRIPT","CODE","PRE","TEXTAREA","SVG"]);
+function replaceText(node){
+ if(!node||!node.parentElement||ignored.has(node.parentElement.tagName))return;
+ const original=node.nodeValue;
+ const plain=original.trim();
+ if(!plain)return;
+ const translated=(language==="zh-TW"?enToZh:zhToEn).get(plain);
+ if(translated && plain!==translated)node.nodeValue=original.replace(plain,translated);
+}
+function translateElement(el){
+ if(!el||el.nodeType!==1||ignored.has(el.tagName)||el.closest("pre,code,script,style,textarea,svg"))return;
+ for(const attr of ["title","placeholder","aria-label"]){
+  if(el.hasAttribute(attr)){
+   const original=el.getAttribute(attr);
+   const converted=(language==="zh-TW"?enToZh:zhToEn).get(original);
+   if(converted)el.setAttribute(attr,converted);
+  }
+ }
+ for(const node of Array.from(el.childNodes))if(node.nodeType===3)replaceText(node);
+}
+function translate(root){
+ if(root.nodeType===3){replaceText(root);return;}
+ if(root.nodeType!==1)return;
+ translateElement(root);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+ while(walker.nextNode())translateElement(walker.currentNode);
+}
+function setLang(next){
+ language=next;
+ try{localStorage.setItem(key,next)}catch(e){}
+ document.documentElement.lang=next;
+ const select=document.getElementById("hybrid-language");
+ if(select)select.value=next;
+ translate(document.body);
+}
+function init(){
+ const holder=document.createElement("label");
+ holder.id="hybrid-language-control";
+ holder.style.cssText="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 10px;border-radius:10px;background:rgba(29,18,50,.94);color:#fff;border:1px solid #ba9ee1;z-index:100;white-space:nowrap;";
+ holder.innerHTML='<span aria-hidden="true">🌐</span><span id="hybrid-language-name">Language / 語言</span><select id="hybrid-language" aria-label="Language / 語言" style="min-width:105px;max-width:130px;border-radius:6px;padding:5px;background:#231237;color:#fff;border:1px solid #b798da"><option value="zh-TW">繁體中文</option><option value="en">English</option></select>';
+ const anchor=document.querySelector("main") || document.body;
+ if(anchor===document.body)document.body.prepend(holder);else anchor.prepend(holder);
+ document.getElementById("hybrid-language").addEventListener("change",e=>setLang(e.target.value));
+ setLang(language);
+ const observer=new MutationObserver(changes=>{
+  for(const change of changes){
+   if(change.type==="characterData"){if(!change.target.parentElement?.closest("#hybrid-language-control"))translate(change.target);}
+   else for(const node of change.addedNodes)if(node.nodeType===1||node.nodeType===3){
+    if(node.nodeType===1&&node.closest("#hybrid-language-control"))continue;
+    translate(node);
+   }
+  }
+ });
+ observer.observe(document.body,{childList:true,characterData:true,subtree:true});
+ window.HybridLanguage={get:()=>language,set:setLang};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
+</html>
