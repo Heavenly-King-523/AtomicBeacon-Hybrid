@@ -1,0 +1,11 @@
+AtomicBeacon v0.1.22-stability.4-dual-interface (實驗原始碼)
+基於 stability.3-wwvb-test，carrier.rs 與 beacon-core 不變。
+1. 備份舊 source.zip 和 output；將本 ZIP 改名 source.zip 放入 Windows Builder。
+2. 執行 Build.bat，確認 BUILD SUCCESS 後才燒錄新 BIN。
+3. 解壓 USB-Control.html 到電腦，用 Edge/Chrome 開啟。若 file:// 不允許 Web Serial，可用本機 Python：python -m http.server 8765 --bind 127.0.0.1，再開 http://127.0.0.1:8765/USB-Control.html。
+4. 關閉所有 COM Port 監控及燒錄工具，選擇 USB 連線。115200 為 Web Serial 參數；原生 USB Serial/JTAG 不依賴實體 UART 波特率。
+5. 若未連上 Wi-Fi，等開機進入 AP 模式後再連 USB；可同步電腦時間並手動發射。時間未校準時拒絕 USB 發射。NTP 連線後可能覆蓋手動時間。
+6. Wi-Fi 控制仍是原本區網 HTTP 頁面；跨網路靠 USB，不提供公網轉發。USB 設定 Wi-Fi 後須重新啟動。
+7. USB 日誌為診斷環形緩衝區，不是完整串口日誌；USB 燒錄仍使用外部燒錄工具，未整合進 HTML。AP 模式 USB 支援基本排程，AP 網頁仍為原設定頁。
+8. USB 與 Wi-Fi 共用 AppState；USB 修改後 Wi-Fi 頁面可能需要重新載入設定。避免同時在兩個介面發出相互衝突的指令。
+9. 本版僅通過 ZIP、JavaScript 語法與靜態差異檢查；未編譯 ESP-IDF 或實機驗證。USB console VFS 的 nonblocking fcntl 支援是待驗證項目；若不支援，USB 控制會停用以避免主迴圈阻塞。

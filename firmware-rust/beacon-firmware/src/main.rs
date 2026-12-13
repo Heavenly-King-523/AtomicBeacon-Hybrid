@@ -1,0 +1,394 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Robert Longbottom (@thomaslr)
+// Commercial licensing available — see LICENSE for details.
+
+//! MultiBand 6 Worldwide Radio Atomic Clock Simulator Firmware
+//!
+//! ESP32-C3 SuperMini / Custom Carrier Board
+
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use esp_idf_svc::eventloop::EspSystemEventLoop;
+use esp_idf_svc::hal::peripherals::Peripherals;
+use esp_idf_svc::nvs::EspDefaultNvsPartition;
+use esp_idf_svc::sys::esp_wifi_sta_get_rssi;
+use log::{info, warn};
+
+mod carrier;
+mod led;
+mod ota;
+mod pins;
+mod secrets;
+mod sntp;
+mod storage;
+mod web;
+mod wifi;
+mod usb;
+
+use carrier::CarrierManager;
+use led::StatusLed;
+use ota::mark_running_app_valid;
+use storage::NvsConfigStorage;
+use web::{create_setup_server, create_web_server, AppState};
+use wifi::{start_wifi, WifiState};
+
+fn main() -> anyhow::Result<()> {
+    // Bind esp-idf-svc logger
+    esp_idf_svc::log::EspLogger::initialize_default();
+    info!("==================================================");
+    info!("  TimeStation ESP32-C3 MultiBand 6 Simulator Booting");
+    info!("  Dual-OTA Partition Table & Rollback Protected");
+    info!("==================================================");
+    web::log_diagnostic("ESP32-C3 MultiBand 6 Simulator booting (Dual-OTA protected)");
+
+    // 1. Confirm boot health and cancel bootloader rollback
+    mark_running_app_valid();
+
+    // 2. Hardware initialization
+    let peripherals = Peripherals::take()?;
+    let sys_loop = EspSystemEventLoop::take()?;
+    let nvs_default = EspDefaultNvsPartition::take()?;
+
+    let status_led = StatusLed::init();
+
+    // Bedside sync button (SW1 / J3: GPIO 3, Active LOW) & Onboard BOOT button (GPIO 9, Active LOW)
+    // Configure both pins with internal pull-up and digital input enabled.
+    // Resetting and configuring via esp-idf gpio_config ensures RTCIO functions on GPIO 3
+    // are properly disabled (rtc_gpio_deinit) so digital input levels are reliably sensed.
+    unsafe {
+        esp_idf_svc::sys::gpio_reset_pin(pins::PIN_SYNC_BUTTON);
+        esp_idf_svc::sys::gpio_reset_pin(pins::PIN_BOOT_BUTTON);
+        let io_conf = esp_idf_svc::sys::gpio_config_t {
+            pin_bit_mask: (1u64 << pins::PIN_SYNC_BUTTON) | (1u64 << pins::PIN_BOOT_BUTTON),
+            mode: esp_idf_svc::sys::gpio_mode_t_GPIO_MODE_INPUT,
+            pull_up_en: esp_idf_svc::sys::gpio_pullup_t_GPIO_PULLUP_ENABLE,
+            pull_down_en: esp_idf_svc::sys::gpio_pulldown_t_GPIO_PULLDOWN_DISABLE,
+            intr_type: esp_idf_svc::sys::gpio_int_type_t_GPIO_INTR_DISABLE,
+        };
+        esp_idf_svc::sys::gpio_config(&io_conf);
+
+        // Explicitly enforce direction and pullup mode at HAL level
+        esp_idf_svc::sys::gpio_set_direction(pins::PIN_SYNC_BUTTON, esp_idf_svc::sys::gpio_mode_t_GPIO_MODE_INPUT);
+        esp_idf_svc::sys::gpio_set_pull_mode(pins::PIN_SYNC_BUTTON, esp_idf_svc::sys::gpio_pull_mode_t_GPIO_PULLUP_ONLY);
+        esp_idf_svc::sys::gpio_set_direction(pins::PIN_BOOT_BUTTON, esp_idf_svc::sys::gpio_mode_t_GPIO_MODE_INPUT);
+        esp_idf_svc::sys::gpio_set_pull_mode(pins::PIN_BOOT_BUTTON, esp_idf_svc::sys::gpio_pull_mode_t_GPIO_PULLUP_ONLY);
+    }
+
+    // 3. Storage initialization
+    let storage = NvsConfigStorage::new(nvs_default.clone())
+        .map_err(|e| anyhow::anyhow!("NVS init error: {:?}", e))?;
+    let mut config = storage.load_config();
+    config.wifi.modem_sleep = false;
+
+    // Load or seed saved Wi-Fi credentials
+    let mut saved_creds = storage.load_wifi();
+    if saved_creds.is_none() && !secrets::WIFI_SSID.is_empty() {
+        info!("[Setup] Seeding Wi-Fi credentials from secrets.rs");
+        let _ = storage.save_wifi(secrets::WIFI_SSID, secrets::WIFI_PASSWORD);
+        saved_creds = storage.load_wifi();
+    }
+
+    // 4. Carrier Manager initialization
+    let carrier = CarrierManager::new(&config);
+
+    // USB and carrier control are independent of network initialization.
+    let force_ap = storage.take_force_ap();
+    if force_ap { saved_creds = None; }
+    let app_state = Arc::new(Mutex::new(AppState {
+        config: config.clone(), storage,
+        carrier: CarrierManager { state: Arc::clone(&carrier.state) },
+        ip_address: String::new(), wifi_ssid: String::new(), wifi_rssi: 0,
+        scanned_ssids: Vec::new(), sntp: None,
+        ota_update: crate::ota::OtaUpdateState::default(),
+    }));
+    let mut usb = usb::UsbConsole::new();
+    let network_station = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let net_flag = Arc::clone(&network_station);
+    let net_app = Arc::clone(&app_state);
+    let net_cfg = config.clone();
+    let modem = peripherals.modem;
+    std::thread::Builder::new().name("wifi-start".into()).stack_size(16384).spawn(move || {
+        match start_wifi(modem, sys_loop, Some(nvs_default), saved_creds, &net_cfg.system.hostname, &net_cfg.wifi) {
+            Ok(WifiState::StationConnected { ip_address, wifi_handle }) => {
+                let ssid = wifi_handle.get_configuration().ok().and_then(|c| match c {
+                    esp_idf_svc::wifi::Configuration::Client(client) => Some(client.ssid.to_string()), _ => None,
+                }).unwrap_or_default();
+                if let Ok(mut app) = net_app.lock() { app.ip_address = ip_address.clone(); app.wifi_ssid = ssid; crate::wifi::apply_wifi_radio_config(&app.config.wifi); }
+                net_flag.store(true, Ordering::Relaxed);
+                web::log_diagnostic(&format!("[INFO] Wi-Fi connected: {}", ip_address));
+                match create_web_server(Arc::clone(&net_app)) {
+                    Ok(server) => core::mem::forget(server),
+                    Err(e) => web::log_diagnostic(&format!("[ERROR] HTTP startup: {:?}", e)),
+                }
+                core::mem::forget(wifi_handle);
+                // Do not step the RTC during an offline USB broadcast.
+                loop {
+                    if let Ok(mut app) = net_app.lock() {
+                        if !app.carrier.state.is_transmitting.load(Ordering::Relaxed) {
+                            app.sntp = sntp::SntpManager::init(&app.config.system.ntp_server).ok();
+                            break;
+                        }
+                    }
+                    std::thread::sleep(Duration::from_millis(250));
+                }
+            }
+            Ok(WifiState::ProvisioningMode { ap_ssid, scanned_ssids, wifi_handle }) => {
+                let ip = wifi_handle.wifi().ap_netif().get_ip_info().ok().map(|i| i.ip.to_string()).unwrap_or_default();
+                if let Ok(mut app) = net_app.lock() { app.ip_address = ip; app.wifi_ssid = ap_ssid; app.scanned_ssids = scanned_ssids.clone(); }
+                match create_setup_server(Arc::clone(&net_app), Arc::new(Mutex::new(scanned_ssids))) {
+                    Ok(server) => core::mem::forget(server),
+                    Err(e) => web::log_diagnostic(&format!("[ERROR] Setup HTTP startup: {:?}", e)),
+                }
+                core::mem::forget(wifi_handle);
+            }
+            Err(e) => web::log_diagnostic(&format!("[ERROR] Wi-Fi startup failed; USB remains available: {:?}", e)),
+        }
+    })?;
+            // Station operational loop
+            let mut btn_stable_pressed = false;
+            let mut btn_consecutive_low: u8 = 0;
+            let mut btn_consecutive_high: u8 = 0;
+            let mut last_button_action_ms = 0u32;
+            let mut last_schedule_day = -1i32;
+            let mut last_presync_day = -1i32;
+            let mut last_midnight_sync_day = -1i32;
+            let mut last_bg_retry_ms = 0u32;
+            let mut last_rssi_check_ms = 0u32;
+            let mut wifi_disconnect_streak: u8 = 0;
+            let mut wifi_connected = false;
+            let mut last_is_tx = false;
+            let mut last_raw_low = false;
+            let mut press_started = 0u32;
+            let mut long_handled = false;
+
+
+            loop {
+                usb.poll(&app_state);
+                let sntp = app_state.lock().ok().and_then(|a| a.sntp.clone());
+                let now_ms = unsafe { (esp_idf_svc::sys::esp_timer_get_time() / 1000) as u32 };
+                let is_tx = carrier.state.is_transmitting.load(Ordering::Relaxed);
+                let now_sec = unsafe { esp_idf_svc::sys::time(core::ptr::null_mut()) as u32 };
+                let is_synced = now_sec > 1_700_000_000;
+
+                // Track transmission state transitions to suspend/resume SNTP service
+                if is_tx != last_is_tx {
+                    if is_tx {
+                        // Suspend background NTP sync during RF broadcast window to eliminate 2.4 GHz bursts
+                        if let Some(ref mgr) = sntp {
+                            mgr.suspend();
+                        }
+                    } else {
+                        // Resume background NTP sync service when broadcast completes
+                        if let Some(ref mgr) = sntp {
+                            mgr.resume();
+                        }
+                    }
+                    last_is_tx = is_tx;
+                }
+
+                // Update RSSI & Wi-Fi link state every 1s, and auto-reconnect if returning from a Wi-Fi dead zone
+                if now_ms.saturating_sub(last_rssi_check_ms) >= 1000 {
+                    last_rssi_check_ms = now_ms;
+                    let mut rssi = 0i32;
+                    if unsafe { esp_wifi_sta_get_rssi(&mut rssi) } == 0 {
+                        wifi_connected = true;
+                        if wifi_disconnect_streak > 0 {
+                            info!("[Wi-Fi] Station re-associated with AP (RSSI: {} dBm).", rssi);
+                            web::log_diagnostic(&format!("Wi-Fi link restored (RSSI: {} dBm).", rssi));
+                            wifi_disconnect_streak = 0;
+                        }
+                        if let Ok(mut app) = app_state.lock() {
+                            app.wifi_rssi = rssi;
+                        }
+                    } else {
+                        wifi_connected = false;
+                        if !is_tx && network_station.load(Ordering::Relaxed) {
+                            wifi_disconnect_streak = wifi_disconnect_streak.saturating_add(1);
+                            if wifi_disconnect_streak >= 10 && wifi_disconnect_streak % 10 == 0 {
+                                warn!(
+                                    "[Wi-Fi] Station link lost ({}s). Triggering automatic background reconnect...",
+                                    wifi_disconnect_streak
+                                );
+                                web::log_diagnostic("Wi-Fi link lost (dead zone): Attempting automatic reconnect...");
+                                unsafe {
+                                    let _ = esp_idf_svc::sys::esp_wifi_connect();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Update LED status (10s heartbeat when Wi-Fi connected, 2s pulse when Wi-Fi lost, breathing when transmitting)
+                status_led.update(is_tx, wifi_connected, now_ms);
+
+                // Background SNTP retry if boot sync failed or hasn't settled yet (every 15s)
+                if !is_synced && !is_tx && now_ms.saturating_sub(last_bg_retry_ms) >= 15_000 {
+                    last_bg_retry_ms = now_ms;
+                    if let Some(ref mgr) = sntp {
+                        info!("[SNTP] RTC not yet synchronized. Requesting background NTP poll...");
+                        mgr.request_sync();
+                    }
+                }
+
+
+                // Check transmission duration timeout
+                if is_tx {
+                    let tx_start = carrier.state.transmit_start_sec.load(Ordering::Relaxed);
+                    let tx_dur = carrier.state.transmit_duration_sec.load(Ordering::Relaxed);
+                    if tx_dur > 0 && (now_sec.saturating_sub(tx_start)) >= tx_dur {
+                        info!("[Main] Scheduled/test broadcast window complete.");
+                        web::log_diagnostic("Broadcast window completed. Entering standby.");
+                        let ms_enabled = app_state
+                            .lock()
+                            .map(|a| a.config.wifi.modem_sleep)
+                            .unwrap_or(config.wifi.modem_sleep);
+                        carrier.stop(ms_enabled);
+                    }
+                }
+
+                // Time synchronization & schedule triggers (only when clock is valid and not transmitting)
+                if is_synced && !is_tx {
+                    let current_cfg = {
+                        app_state.lock().map(|a| a.config.clone()).unwrap_or_else(|_| config.clone())
+                    };
+
+                    let offset_sec = current_cfg.station.native_utc_offset_sec() + (current_cfg.offset_hours * 3600);
+                    let local_epoch = (now_sec as i64) + (offset_sec as i64);
+                    let mut tm_val = unsafe { core::mem::zeroed() };
+                    unsafe {
+                        esp_idf_svc::sys::gmtime_r(&(local_epoch as esp_idf_svc::sys::time_t), &mut tm_val);
+                    }
+
+                    // Midnight local time periodic maintenance sync
+                    if tm_val.tm_hour == 0
+                        && tm_val.tm_min == 0
+                        && tm_val.tm_yday != last_midnight_sync_day
+                    {
+                        last_midnight_sync_day = tm_val.tm_yday;
+                        info!("[Schedule] Midnight station local time: triggering NTP maintenance sync.");
+                        if let Some(ref mgr) = sntp {
+                            mgr.request_sync();
+                        }
+                    }
+
+
+                    // Scheduled broadcast logic
+                    if current_cfg.schedule_enabled {
+                        // Pre-broadcast NTP sync: 2 minutes prior to broadcast start
+                        let (pre_hour, pre_min) = if current_cfg.broadcast_minute >= 2 {
+                            (current_cfg.broadcast_hour as i32, (current_cfg.broadcast_minute - 2) as i32)
+                        } else {
+                            (((current_cfg.broadcast_hour as i32) + 23) % 24, (current_cfg.broadcast_minute + 58) as i32)
+                        };
+
+                        if tm_val.tm_hour == pre_hour
+                            && tm_val.tm_min == pre_min
+                            && tm_val.tm_yday != last_presync_day
+                        {
+                            last_presync_day = tm_val.tm_yday;
+                            info!(
+                                "[Schedule] Pre-broadcast NTP synchronization window at {:02}:{:02} (2m before {:02}:{:02} broadcast)...",
+                                tm_val.tm_hour, tm_val.tm_min, current_cfg.broadcast_hour, current_cfg.broadcast_minute
+                            );
+                            if let Some(ref mgr) = sntp {
+                                mgr.request_sync();
+                                
+                            }
+                        }
+
+                        // Scheduled broadcast trigger
+                        if tm_val.tm_hour == current_cfg.broadcast_hour as i32
+                            && tm_val.tm_min == current_cfg.broadcast_minute as i32
+                            && tm_val.tm_yday != last_schedule_day
+                        {
+                            last_schedule_day = tm_val.tm_yday;
+                            info!(
+                                "[Schedule] Triggering scheduled broadcast at {:02}:{:02} ({} min)...",
+                                tm_val.tm_hour, tm_val.tm_min, current_cfg.broadcast_duration_min
+                            );
+                            if let Ok(app) = app_state.lock() { if !crate::ota::is_ota_in_progress() { app.carrier.start(&app.config, None, "schedule"); } }
+                        }
+                    }
+                }
+
+                // Manual Bedside Sync Button (SW1 / J3 on GPIO 3 or Onboard BOOT on GPIO 9, Active LOW)
+                // Filter mechanical contact bounce: require 2 consecutive samples (~20ms) of stable level
+                let lvl3 = unsafe { esp_idf_svc::sys::gpio_get_level(pins::PIN_SYNC_BUTTON) };
+                let lvl9 = unsafe { esp_idf_svc::sys::gpio_get_level(pins::PIN_BOOT_BUTTON) };
+                let raw_btn_low = lvl3 == 0 || lvl9 == 0;
+
+                if raw_btn_low != last_raw_low {
+                    last_raw_low = raw_btn_low;
+                    web::log_diagnostic(&format!(
+                        "Physical sync pin level transition: pressed={}, GPIO3={}, GPIO9={}",
+                        raw_btn_low, lvl3, lvl9
+                    ));
+                }
+
+                if raw_btn_low {
+                    btn_consecutive_low = btn_consecutive_low.saturating_add(1);
+                    btn_consecutive_high = 0;
+                } else {
+                    btn_consecutive_high = btn_consecutive_high.saturating_add(1);
+                    btn_consecutive_low = 0;
+                }
+
+                // Rising edge of debounced button press (~20ms steady LOW)
+                if btn_consecutive_low >= 2 && !btn_stable_pressed {
+                    btn_stable_pressed = true; press_started = now_ms; long_handled = false;
+                }
+                if btn_stable_pressed && raw_btn_low && !long_handled && now_ms.saturating_sub(press_started) >= 5000 {
+                    long_handled = true;
+                    if let Ok(app) = app_state.lock() {
+                        if !app.carrier.state.is_transmitting.load(Ordering::Relaxed) && !crate::ota::is_ota_in_progress() {
+                            if app.storage.set_force_ap(true).is_ok() { web::log_diagnostic("[INFO] AP requested; release button to reboot"); } else { long_handled = false; }
+                        } else { long_handled = false; }
+                    }
+                }
+                if btn_consecutive_high >= 2 && btn_stable_pressed {
+                    btn_stable_pressed = false;
+                    if long_handled { unsafe { esp_idf_svc::sys::esp_restart(); } }
+
+                    // Enforce 500ms cooldown between successive button actions to prevent bounce flutter
+                    if now_ms.saturating_sub(last_button_action_ms) >= 500 {
+                        last_button_action_ms = now_ms;
+                        if is_tx {
+                            info!("[Button] Physical sync button pressed: Stopping transmission.");
+                            web::log_diagnostic("Physical sync button pressed: Stopping broadcast.");
+                            status_led.trigger_button_stop(now_ms);
+                            let ms_enabled = app_state
+                                .lock()
+                                .map(|a| a.config.wifi.modem_sleep)
+                                .unwrap_or(config.wifi.modem_sleep);
+                            carrier.stop(ms_enabled);
+                        } else {
+                            info!("[Button] Physical sync button pressed: Starting transmission for 15 mins.");
+                            web::log_diagnostic("Physical sync button pressed: Starting 15m broadcast.");
+                            if let Some(ref mgr) = sntp {
+                                if !mgr.is_synced() {
+                                    info!("[Button] RTC not yet synchronized; waiting up to 3s for NTP reference...");
+                                    mgr.request_sync();
+                                }
+                            }
+                            let now_sec_check = unsafe { esp_idf_svc::sys::time(core::ptr::null_mut()) as u32 };
+                            if now_sec_check > 1_700_000_000 {
+                                status_led.trigger_button_start(now_ms);
+                                // Physical button always broadcasts as the current radio station for 15 minutes
+                                let mut cur_cfg = app_state.lock().map(|a| a.config.clone()).unwrap_or_else(|_| config.clone());
+                                cur_cfg.carousel_enabled = false;
+                                if let Ok(app) = app_state.lock() { if !crate::ota::is_ota_in_progress() { app.carrier.start(&cur_cfg, Some(15 * 60), "button"); } }
+                            } else {
+                                warn!("[Button] Physical sync button pressed, but RTC clock not synchronized to NTP!");
+                                web::log_diagnostic("Sync button pressed: Clock not synchronized. Broadcast blocked.");
+                                status_led.trigger_button_error(now_ms);
+                            }
+                        }
+                    }
+                }
+
+                std::thread::sleep(Duration::from_millis(10));
+            }
+
+}

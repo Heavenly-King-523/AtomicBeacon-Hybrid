@@ -1,0 +1,13 @@
+AtomicBeacon 0.1.22-stability.1（未編譯）
+原作者 Robert Longbottom；保留 GPL-3.0-only 授權。
+
+本版優先修正網路：永久停用 Modem Sleep、取消自動 OTA 查詢、3 次 Wi-Fi 重試、保留設定 AP、取消 SO_LINGER、釋放 status/config 鎖後才傳送、避免重疊 status 請求及完整 JSON 逾時。六種 RF 編碼及輸出保持原版。OPTIONAL-RF.patch 是獨立實驗，未套用；不要與網路修正同時測試。
+
+編譯方式（GitHub Actions）：
+1. 建立自己的 GitHub repository，將本 ZIP 解壓後的內容（含 .github 隱藏目錄）以 git push 上傳至 main。
+2. Actions > Build stability firmware > Run workflow（或等待 main push 觸發）。
+3. 成功後下載 Artifacts 的 AtomicBeacon-stability-ESP32C3。若失敗請保留 build log。
+4. stability-factory.bin 為 ESP32-C3 USB 燒錄地址 0x0；stability-ota.bin 為 OTA 應用程式，不可寫到 0x0。先備份設定，必要時才清除 Flash。
+5. USB 可用 esptool --chip esp32c3 --port COMx write-flash 0x0 stability-factory.bin（COMx 換成實際埠）。
+
+限制：本環境無 Rust/ESP-IDF/espflash，且無法解析 github.com，因此未編譯、未跑 Rust tests、未實機驗證。GitHub workflow 亦未實際執行。原版 docs BIN 已移除，避免誤燒。

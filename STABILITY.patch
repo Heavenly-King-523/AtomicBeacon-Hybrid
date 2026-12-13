@@ -1,0 +1,381 @@
+--- a/firmware-rust/beacon-firmware/src/wifi.rs
++++ b/firmware-rust/beacon-firmware/src/wifi.rs
+@@ -22,7 +22,7 @@
+     esp_netif_get_handle_from_ifkey, esp_netif_set_hostname, esp_wifi_get_max_tx_power,
+     esp_wifi_set_bandwidth, esp_wifi_set_max_tx_power, esp_wifi_set_ps,
+     wifi_bandwidth_t_WIFI_BW_HT20, wifi_bandwidth_t_WIFI_BW_HT40, wifi_interface_t_WIFI_IF_STA,
+-    wifi_ps_type_t_WIFI_PS_MIN_MODEM, wifi_ps_type_t_WIFI_PS_NONE,
++    wifi_ps_type_t_WIFI_PS_NONE,
+ };
+ use esp_idf_svc::wifi::{
+     AccessPointConfiguration, AuthMethod, BlockingWifi, ClientConfiguration, Configuration, EspWifi,
+@@ -40,16 +40,12 @@
+             wifi_bandwidth_t_WIFI_BW_HT40
+         };
+         let _ = esp_wifi_set_bandwidth(wifi_interface_t_WIFI_IF_STA, bw);
+-        let ps = if cfg.modem_sleep {
+-            wifi_ps_type_t_WIFI_PS_MIN_MODEM
+-        } else {
+-            wifi_ps_type_t_WIFI_PS_NONE
+-        };
++        let ps = wifi_ps_type_t_WIFI_PS_NONE;
+         let _ = esp_wifi_set_ps(ps);
+     }
+     info!(
+         "[WIFI] Radio config applied: TX power {} (~{:.1} dBm), HT20: {}, Modem Sleep: {}",
+-        cfg.tx_power, (cfg.tx_power as f32) / 4.0, cfg.force_20mhz, cfg.modem_sleep
++        cfg.tx_power, (cfg.tx_power as f32) / 4.0, cfg.force_20mhz, false
+     );
+ }
+ 
+@@ -109,11 +105,11 @@
+                 }
+                 set_sta_hostname(hostname);
+ 
+-                const MAX_STA_ATTEMPTS: u32 = 10;
++                const MAX_STA_ATTEMPTS: u32 = 3;
+                 for attempt in 1..=MAX_STA_ATTEMPTS {
+                     if attempt > 1 {
+                         warn!(
+-                            "[WIFI] Retrying saved network (attempt {}/{} in 15s with radio cycle)...",
++                            "[WIFI] Retrying saved network (attempt {}/{} in 3s with radio cycle)...",
+                             attempt, MAX_STA_ATTEMPTS
+                         );
+                         let _ = wifi.disconnect();
+@@ -130,7 +126,7 @@
+                             let _ = esp_wifi_set_bandwidth(wifi_interface_t_WIFI_IF_STA, bw);
+                             let _ = esp_wifi_set_ps(wifi_ps_type_t_WIFI_PS_NONE);
+                         }
+-                        std::thread::sleep(std::time::Duration::from_secs(14));
++                        std::thread::sleep(std::time::Duration::from_millis(2500));
+                     }
+ 
+                     if let Ok(()) = wifi.connect() {
+@@ -190,7 +186,9 @@
+     }
+ 
+     wifi.start()?;
+-    info!("[WIFI] SoftAP active. Gateway IP: 192.168.4.1");
++    if let Ok(ip) = wifi.wifi().ap_netif().get_ip_info() {
++        info!("[WIFI] SoftAP active. Gateway IP: {}", ip.ip);
++    }
+ 
+     info!("[WIFI] Scanning nearby 2.4 GHz networks...");
+     let mut scanned_ssids = Vec::new();
+--- a/firmware-rust/beacon-firmware/src/main.rs
++++ b/firmware-rust/beacon-firmware/src/main.rs
+@@ -79,7 +79,8 @@
+     // 3. Storage initialization
+     let storage = NvsConfigStorage::new(nvs_default.clone())
+         .map_err(|e| anyhow::anyhow!("NVS init error: {:?}", e))?;
+-    let config = storage.load_config();
++    let mut config = storage.load_config();
++    config.wifi.modem_sleep = false;
+ 
+     // Load or seed saved Wi-Fi credentials
+     let mut saved_creds = storage.load_wifi();
+@@ -93,7 +94,6 @@
+     let carrier = CarrierManager::new(&config);
+ 
+     // 5. Wi-Fi Startup (Station or SoftAP Provisioning Mode)
+-    let has_saved_wifi = saved_creds.is_some();
+     let wifi_state = start_wifi(
+         peripherals.modem,
+         sys_loop,
+@@ -174,9 +174,6 @@
+             let mut last_schedule_day = -1i32;
+             let mut last_presync_day = -1i32;
+             let mut last_midnight_sync_day = -1i32;
+-            let mut last_midnight_ota_day = -1i32;
+-            let mut boot_ota_checked = false;
+-            let boot_time_ms = unsafe { (esp_idf_svc::sys::esp_timer_get_time() / 1000) as u32 };
+             let mut last_bg_retry_ms = 0u32;
+             let mut last_rssi_check_ms = 0u32;
+             let mut wifi_disconnect_streak: u8 = 0;
+@@ -250,12 +247,6 @@
+                     }
+                 }
+ 
+-                // Initial OTA update check quickly after boot (~15s or when RTC synchronized)
+-                if !boot_ota_checked && !is_tx && (is_synced || now_ms.saturating_sub(boot_time_ms) >= 15_000) {
+-                    boot_ota_checked = true;
+-                    info!("[Main] Performing initial post-boot OTA update check...");
+-                    crate::web::trigger_ota_check_background(Arc::clone(&app_state));
+-                }
+ 
+                 // Check transmission duration timeout
+                 if is_tx {
+@@ -297,15 +288,6 @@
+                         }
+                     }
+ 
+-                    // Daily firmware update check: 5 minutes after midnight (00:05 station local time)
+-                    if tm_val.tm_hour == 0
+-                        && tm_val.tm_min == 5
+-                        && tm_val.tm_yday != last_midnight_ota_day
+-                    {
+-                        last_midnight_ota_day = tm_val.tm_yday;
+-                        info!("[Schedule] Post-midnight scheduled check for firmware updates...");
+-                        crate::web::trigger_ota_check_background(Arc::clone(&app_state));
+-                    }
+ 
+                     // Scheduled broadcast logic
+                     if current_cfg.schedule_enabled {
+@@ -424,8 +406,7 @@
+             core::mem::forget(wifi_handle);
+             core::mem::forget(_server);
+ 
+-            // 5-minute self-healing recovery timer if saved credentials exist
+-            let start_time = std::time::Instant::now();
++            // Keep provisioning available until user explicitly reconnects.
+             let mut btn_stable_pressed = false;
+             let mut btn_consecutive_low: u8 = 0;
+             let mut btn_consecutive_high: u8 = 0;
+@@ -492,10 +473,7 @@
+                     btn_stable_pressed = false;
+                 }
+ 
+-                if has_saved_wifi && start_time.elapsed() >= Duration::from_secs(300) {
+-                    warn!("[Main] 5 minutes elapsed in SoftAP with saved credentials. Rebooting to reconnect...");
+-                    unsafe { esp_idf_svc::sys::esp_restart(); }
+-                }
++
+ 
+                 std::thread::sleep(Duration::from_millis(10));
+             }
+--- a/firmware-rust/beacon-firmware/src/web.rs
++++ b/firmware-rust/beacon-firmware/src/web.rs
+@@ -170,7 +170,7 @@
+         max_open_sockets: 12,
+         session_timeout: std::time::Duration::from_secs(10),
+         lru_purge_enable: true,
+-        so_linger: Some(std::time::Duration::from_secs(0)),
++        so_linger: None,
+         ..Default::default()
+     };
+     let mut server = EspHttpServer::new(&server_config)?;
+@@ -267,6 +267,7 @@
+         };
+ 
+         let json = serde_json::to_string(&resp).unwrap_or_default();
++        drop(app);
+         send_json(req, 200, &json)
+     })?;
+ 
+@@ -275,6 +276,7 @@
+     server.fn_handler("/api/config", Method::Get, move |req| {
+         let app = s_cfg.lock().unwrap();
+         let json = serde_json::to_string(&app.config).unwrap_or_default();
++        drop(app);
+         send_json(req, 200, &json)
+     })?;
+ 
+@@ -290,6 +292,7 @@
+                 let mut app = s_patch.lock().unwrap();
+                 let old_ntp = app.config.system.ntp_server.clone();
+                 app.config.apply_patch(patch);
++                app.config.wifi.modem_sleep = false;
+                 let _ = app.storage.save_config(&app.config);
+                 apply_wifi_radio_config(&app.config.wifi);
+ 
+@@ -492,6 +495,7 @@
+             uptime_sec,
+         };
+         let json = serde_json::to_string(&resp).unwrap_or_default();
++        drop(app);
+         send_json(req, 200, &json)
+     })?;
+ 
+@@ -519,7 +523,7 @@
+         max_open_sockets: 10,
+         session_timeout: std::time::Duration::from_secs(10),
+         lru_purge_enable: true,
+-        so_linger: Some(std::time::Duration::from_secs(0)),
++        so_linger: None,
+         ..Default::default()
+     };
+     let mut server = EspHttpServer::new(&server_config)?;
+--- a/firmware-rust/beacon-firmware/src/carrier.rs
++++ b/firmware-rust/beacon-firmware/src/carrier.rs
+@@ -272,7 +272,7 @@
+         );
+     }
+ 
+-    pub fn stop(&self, modem_sleep_enabled: bool) {
++    pub fn stop(&self, _modem_sleep_enabled: bool) {
+         if !self.state.is_transmitting.load(Ordering::Relaxed) {
+             return;
+         }
+@@ -288,11 +288,7 @@
+             ledc_update_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0);
+ 
+             // Apply configured Wi-Fi power saving mode when returning to standby
+-            let ps = if modem_sleep_enabled {
+-                esp_idf_svc::sys::wifi_ps_type_t_WIFI_PS_MIN_MODEM
+-            } else {
+-                esp_idf_svc::sys::wifi_ps_type_t_WIFI_PS_NONE
+-            };
++            let ps = esp_idf_svc::sys::wifi_ps_type_t_WIFI_PS_NONE;
+             esp_idf_svc::sys::esp_wifi_set_ps(ps);
+         }
+         info!("[Carrier] Broadcast stopped. Carrier OFF.");
+--- a/firmware-rust/beacon-core/src/config.rs
++++ b/firmware-rust/beacon-core/src/config.rs
+@@ -37,7 +37,7 @@
+ impl Default for WifiConfig {
+     fn default() -> Self {
+         Self {
+-            modem_sleep: true,
++            modem_sleep: false,
+             tx_power: 78,
+             force_20mhz: true,
+         }
+--- a/firmware-rust/beacon-core/src/lib.rs
++++ b/firmware-rust/beacon-core/src/lib.rs
+@@ -46,7 +46,7 @@
+     fn test_default_wifi_config_and_nvs_serialization() {
+         let def = config::AppConfig::default();
+         assert_eq!(def.wifi.tx_power, 78);
+-        assert!(def.wifi.modem_sleep);
++        assert!(!def.wifi.modem_sleep);
+         assert!(def.wifi.force_20mhz);
+         assert_eq!(def.broadcast_hour, 0);
+         assert_eq!(def.broadcast_minute, 55);
+@@ -64,7 +64,7 @@
+         let partial: config::AppConfig = serde_json::from_str(r#"{"station":"Wwvb"}"#).unwrap();
+         assert_eq!(partial.station, protocols::TimeStation::Wwvb);
+         assert_eq!(partial.wifi.tx_power, 78);
+-        assert!(partial.wifi.modem_sleep);
++        assert!(!partial.wifi.modem_sleep);
+         assert!(partial.wifi.force_20mhz);
+     }
+ }
+--- a/data/index.html
++++ b/data/index.html
+@@ -34,7 +34,7 @@
+       <div class="header-title-row">
+         <h1>📡 TimeStation</h1>
+         <span class="badge badge-mdns" id="hostBadge" title="Device mDNS Address">timestation.local</span>
+-        <span class="badge" id="versionBadge">v0.1.22</span>
++        <span class="badge" id="versionBadge">v0.1.22-stability.1</span>
+         <span class="badge badge-uptime" id="uptimeBadge" title="ESP32 System Uptime">⏱️ --</span>
+         <button type="button" id="btnInstallApp" class="github-header-btn install-header-btn" title="Install TimeStation as a standalone app" hidden>
+           <span>📲</span>
+@@ -286,10 +286,10 @@
+ 
+         <div class="form-group" style="margin-bottom: 14px;">
+           <label class="checkbox-label" for="cfgWifiModemSleep">
+-            <input type="checkbox" id="cfgWifiModemSleep" checked>
++            <input type="checkbox" id="cfgWifiModemSleep" disabled>
+             <span>Enable Modem Sleep (DTIM Power Saving)</span>
+           </label>
+-          <span class="field-hint">On (Default) reduces idle power & chip heat without loss of range. Off keeps radio actively listening for instant web responses.</span>
++          <span class="field-hint">Disabled in this stability build to keep Wi-Fi listening.</span>
+         </div>
+ 
+         <div class="form-group" style="margin-bottom: 18px;">
+@@ -359,7 +359,7 @@
+         <div class="status-grid">
+           <div class="stat-item">
+             <span class="stat-label">Firmware Version</span>
+-            <span class="stat-val" id="otaFirmwareVersion">v0.1.22</span>
++            <span class="stat-val" id="otaFirmwareVersion">v0.1.22-stability.1</span>
+           </div>
+           <div class="stat-item">
+             <span class="stat-label">Running Flash Slot</span>
+--- a/data/app.js
++++ b/data/app.js
+@@ -27,10 +27,11 @@
+ let transmitRemainBaseMs = Date.now();
+ let appConfig = null;
+ let appStatus = null;
+-let currentFirmwareVersion = '0.1.22';
++let currentFirmwareVersion = '0.1.22-stability.1';
+ let latestReleaseData = null;
+ let logAutoRefreshInterval = null;
+ let statusPollTimer = null;
++let statusPollBusy = false;
+ let dashboardInitialized = false;
+ 
+ // Fetch helper with AbortController timeout so a dropped/stalled socket never hangs polling
+@@ -199,10 +200,17 @@
+ }
+ 
+ async function pollStatus() {
+-  try {
+-    const res = await fetchWithTimeout('/api/status', {}, 6000);
+-    if (!res.ok) throw new Error('Status fetch failed');
+-    const data = await res.json();
++  if (statusPollBusy) return;
++  statusPollBusy = true;
++  try {
++    const controller = new AbortController();
++    const timeout = setTimeout(() => controller.abort(), 8000);
++    let data;
++    try {
++      const res = await fetch('/api/status', {signal: controller.signal, cache: 'no-store'});
++      if (!res.ok) throw new Error('Status fetch failed');
++      data = await res.json();
++    } finally { clearTimeout(timeout); }
+     appStatus = data;
+ 
+     const activeSt = data.active_station !== undefined ? data.active_station : (data.activeStation || 0);
+@@ -226,7 +234,7 @@
+   } catch (err) {
+     console.warn('Status poll offline:', err);
+     scheduleAdaptivePoll();
+-  }
++  } finally { statusPollBusy = false; }
+ }
+ 
+ function updateStopButtonCountdown() {
+@@ -385,7 +393,7 @@
+ // --- Broadcast Control Actions ---
+ async function triggerTransmit() {
+   try {
+-    const res = await fetch('/api/transmit', { method: 'POST' });
++    const res = await fetchWithTimeout('/api/transmit', { method: 'POST' }, 8000);
+     if (!res.ok) throw new Error('Start failed');
+     pollStatus();
+   } catch (e) {
+@@ -395,7 +403,7 @@
+ 
+ async function triggerStop() {
+   try {
+-    const res = await fetch('/api/stop', { method: 'POST' });
++    const res = await fetchWithTimeout('/api/stop', { method: 'POST' }, 8000);
+     if (!res.ok) throw new Error('Stop failed');
+     pollStatus();
+   } catch (e) {
+--- a/data/sw.js
++++ b/data/sw.js
+@@ -5,7 +5,7 @@
+  */
+ 
+ // TimeStation Service Worker (Network-First App Shell, API bypass)
+-const CACHE_NAME = 'timestation-pwa-v3';
++const CACHE_NAME = 'timestation-pwa-stability1';
+ 
+ const STATIC_ASSETS = [
+   '/',
+--- a/firmware-rust/beacon-firmware/Cargo.toml
++++ b/firmware-rust/beacon-firmware/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "beacon-firmware"
+-version = "0.1.22"
++version = "0.1.22-stability.1"
+ edition = "2021"
+ license = "GPL-3.0-only"
+ 
+--- a/firmware-rust/Cargo.lock
++++ b/firmware-rust/Cargo.lock
+@@ -66,7 +66,7 @@
+ 
+ [[package]]
+ name = "beacon-firmware"
+-version = "0.1.22"
++version = "0.1.22-stability.1"
+ dependencies = [
+  "anyhow",
+  "beacon-core",

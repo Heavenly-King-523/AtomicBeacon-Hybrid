@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-only
+  Copyright (c) 2026 Robert Longbottom (@thomaslr)
+  Commercial licensing available — see LICENSE for details.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TimeStation Setup</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100422;
+      --bg-gradient:
+        radial-gradient(ellipse 100% 70% at 50% -15%, rgba(168, 85, 247, 0.42) 0%, transparent 65%),
+        radial-gradient(circle at 12% 25%, rgba(139, 92, 246, 0.26) 0%, transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
+        linear-gradient(180deg, #1c0836 0%, #0f0320 50%, #080112 100%);
+      --card-bg: linear-gradient(165deg, rgba(38, 16, 71, 0.94) 0%, rgba(24, 9, 46, 0.97) 60%, rgba(14, 4, 28, 0.99) 100%);
+      --text: #ffffff;
+      --text-muted: #e9d5ff;
+      --primary: #d8b4fe;
+      --primary-hover: #ffffff;
+      --primary-gradient: linear-gradient(135deg, #c084fc 0%, #9333ea 50%, #7e22ce 100%);
+      --primary-gradient-hover: linear-gradient(135deg, #e9d5ff 0%, #a855f7 50%, #8b18dc 100%);
+      --primary-glow: rgba(192, 132, 252, 0.6);
+      --border: rgba(216, 180, 254, 0.34);
+      --input-bg: rgba(18, 7, 36, 0.95);
+      --input-border: rgba(216, 180, 254, 0.44);
+      --error: #fb7185;
+      --success: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 18px;
+      padding: 26px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow:
+        0 14px 34px -4px rgba(0, 0, 0, 0.75),
+        0 0 1px 1px rgba(192, 132, 252, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .icon {
+      width: 52px;
+      height: 52px;
+      fill: var(--primary);
+      margin-bottom: 12px;
+      filter: drop-shadow(0 2px 8px var(--primary-glow));
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 30%, #d8b4fe 65%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(168, 85, 247, 0.4));
+      margin-bottom: 6px;
+    }
+    p.subtitle {
+      color: #e9d5ff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      color: #ffffff;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: var(--input-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c084fc' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      padding: 12px 42px 12px 14px;
+      font-size: 14px;
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      color: var(--text);
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    select option {
+      background: #1a0f2e;
+      color: #f5f3ff;
+      padding: 10px 12px;
+    }
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.25), inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    .password-wrap {
+      position: relative;
+    }
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .toggle-pw:hover {
+      color: var(--primary);
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      background: var(--primary-gradient);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 8px;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-gradient-hover);
+      box-shadow: 0 6px 20px rgba(192, 132, 252, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+    .status.error {
+      background-color: rgba(244, 63, 94, 0.15);
+      color: var(--error);
+      border: 1px solid var(--error);
+      display: block;
+    }
+    .status.success {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid var(--success);
+      display: block;
+    }
+    .success-card {
+      display: none;
+      text-align: center;
+    }
+    .success-card .check-icon {
+      width: 56px;
+      height: 56px;
+      fill: var(--success);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="setup-card">
+    <div class="header">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12c0 3.84 2.16 7.18 5.34 8.86l.66-.66C6.28 18.66 5 15.68 5 12c0-3.86 3.14-7 7-7s7 3.14 7 7c0 3.68-1.28 6.66-3 8.2l.66.66C19.84 19.18 22 15.84 22 12c0-5.52-4.48-10-10-10zm0 4a6 6 0 0 0-6 6c0 2.5 1.45 4.67 3.55 5.67L12 15l2.45 2.67C16.55 16.67 18 14.5 18 12a6 6 0 0 0-6-6zm0 2c2.21 0 4 1.79 4 4 0 1.25-.58 2.36-1.5 3.08L12 14.5l-2.5 2.58A3.987 3.987 0 0 1 8 14c0-2.21 1.79-4 4-4z"/>
+      </svg>
+      <h1>TimeStation Wi-Fi Setup</h1>
+      <p class="subtitle">Connect your atomic clock simulator to Wi-Fi so it can sync with atomic Stratum-1 reference time via NTP.</p>
+    </div>
+
+    <form id="wifi-form" onsubmit="handleConnect(event)">
+      <div class="form-group">
+        <label for="ssid-select">Nearby 2.4 GHz Network</label>
+        <select id="ssid-select" onchange="onSsidChange(this.value)">
+          <option value="" disabled selected>Scanning networks...</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="manual-ssid-group" style="display: none;">
+        <label for="manual-ssid">Network Name (SSID)</label>
+        <input type="text" id="manual-ssid" placeholder="Enter network name">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Wi-Fi Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="Enter password (if protected)">
+          <button type="button" class="toggle-pw" onclick="togglePassword()">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submit-btn">Save & Connect</button>
+      <div id="status-msg" class="status"></div>
+    </form>
+  </div>
+
+  <div class="card success-card" id="success-card">
+    <svg class="check-icon" viewBox="0 0 24 24">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+    </svg>
+    <h1>Connecting to Network</h1>
+    <p class="subtitle" id="success-desc">
+      Your Wi-Fi details were saved. The setup hotspot will now close.<br><br>
+      Reconnect your phone to your home network, then open <strong>http://timestation.local</strong> in your browser.
+    </p>
+  </div>
+
+  <script>
+    async function scanNetworks() {
+      const select = document.getElementById('ssid-select');
+      try {
+        const res = await fetch('/api/scan');
+        if (!res.ok) throw new Error('Scan failed');
+        const networks = await res.json();
+        
+        select.innerHTML = '<option value="" disabled selected>Select a Wi-Fi network</option>';
+        if (networks && networks.length > 0) {
+          networks.forEach(net => {
+            const opt = document.createElement('option');
+            opt.value = net;
+            opt.textContent = net;
+            select.appendChild(opt);
+          });
+        }
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '✎ Enter hidden network name...';
+        select.appendChild(customOpt);
+      } catch (err) {
+        select.innerHTML = `
+          <option value="" disabled selected>Select a network</option>
+          <option value="__custom__">✎ Enter network name manually...</option>
+        `;
+        showManualInput(true);
+      }
+    }
+
+    function onSsidChange(val) {
+      showManualInput(val === '__custom__');
+    }
+
+    function showManualInput(show) {
+      document.getElementById('manual-ssid-group').style.display = show ? 'block' : 'none';
+      if (show) document.getElementById('manual-ssid').focus();
+    }
+
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      const btn = document.querySelector('.toggle-pw');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        pw.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    async function handleConnect(e) {
+      e.preventDefault();
+      const select = document.getElementById('ssid-select');
+      const manual = document.getElementById('manual-ssid');
+      const password = document.getElementById('password').value;
+      const status = document.getElementById('status-msg');
+      const btn = document.getElementById('submit-btn');
+
+      let ssid = select.value === '__custom__' ? manual.value.trim() : select.value;
+      if (!ssid) {
+        status.className = 'status error';
+        status.textContent = 'Please choose or enter a Wi-Fi network.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      status.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/provision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ssid, password })
+        });
+        if (!res.ok) throw new Error('Failed to save');
+
+        document.getElementById('setup-card').style.display = 'none';
+        document.getElementById('success-card').style.display = 'block';
+        document.getElementById('success-desc').innerHTML = 
+          `Saved credentials for <strong>${ssid}</strong>.<br><br>` +
+          `The setup network will now disconnect.<br>` +
+          `Please reconnect to <strong>${ssid}</strong> and open <a href="http://timestation.local" style="color:var(--primary)">http://timestation.local</a>!`;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Save & Connect';
+        status.className = 'status error';
+        status.textContent = 'Failed to save credentials. Please try again.';
+      }
+    }
+
+    window.onload = scanNetworks;
+  </script>
+<section style="margin:1em"><h2>System diagnostics</h2><button id="setupLogRefresh">Refresh logs</button><pre id="setupLogs" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section><script>document.getElementById('setupLogRefresh').onclick=async()=>{try{const r=await fetch('/api/logs',{cache:'no-store'});if(!r.ok)throw Error(r.status);document.getElementById('setupLogs').textContent=(await r.json()).logs.join('\n')}catch(e){document.getElementById('setupLogs').textContent=String(e)}};</script></body>
+</html>
