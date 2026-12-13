@@ -38,23 +38,6 @@ This edition uses a fixed English interface; there is no language switch. Flash 
 
 Only interface presentation differs. Time-signal protocols, frequencies, USB command format and firmware control logic are shared across both editions. Raw protocol identifiers and technical device logs remain unchanged.
 
-## Custom hardware and bill of materials
-
-This is the project owner's actual breadboard prototype, distinct from the upstream LC resonant design.
-
-| Component | Specification | Quantity |
-| --- | --- | --- |
-| Development board | ESP32-C3 SuperMini | 1 |
-| Breadboard | Solderless | 1 |
-| Series resistor | 220 Ω (power rating not recorded) | 1 |
-| Air-core transmitting coil | 0.3 mm enamelled wire, approx. 40 mm diameter, 20 turns | 1 |
-| USB-C cable | Power and USB control | 1 |
-| Test watch | Casio GW-BX5600-1A1 | 1 |
-
-![Custom transmitter circuit](hardware-circuit.svg)
-
-The inferred wiring is GPIO 1 → 220 Ω → air-core coil → GND, based on the photo and firmware `PIN_ANTENNA = 1`. Pin labels are not fully legible in the photo; verify physical connections. Inductance has not been measured, and this diagram does not establish GPIO electrical safety or measured RF performance.
-
 ## Custom bench hardware and materials
 
 This is the project owner's breadboard setup, distinct from the upstream PCB and LC resonant antenna design.
