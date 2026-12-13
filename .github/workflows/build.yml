@@ -1,0 +1,65 @@
+name: ESP32-C3 firmware build and tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop, main]
+    paths:
+      - "firmware-rust/**"
+      - ".github/ci/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "firmware-rust/**"
+      - ".github/ci/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  esp32c3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required source files
+        shell: bash
+        run: |
+          test -f firmware-rust/Cargo.toml
+          test -f firmware-rust/beacon-core/src/protocols.rs
+          test -f firmware-rust/beacon-firmware/src/usb.rs
+          test -f firmware-rust/beacon-firmware/partitions.csv
+          test -f .github/ci/Dockerfile
+          test -f LICENSES/GPL-3.0.txt
+          test -f LICENSES/CERN-OHL-S-v2.txt
+      - name: Build ESP-IDF toolchain image
+        run: docker build -t atomicbeacon-hybrid-build -f .github/ci/Dockerfile .
+      - name: Run Rust core tests and compile firmware
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src/firmware-rust atomicbeacon-hybrid-build \
+            bash -ec 'cargo test --package beacon-core --target x86_64-unknown-linux-gnu && cargo build --release -p beacon-firmware'
+      - name: Export OTA and factory images
+        run: |
+          mkdir -p output
+          docker run --rm -v "$PWD:/src" -w /src atomicbeacon-hybrid-build bash -ec '
+            set -euo pipefail
+            espflash save-image --chip esp32c3 --partition-table firmware-rust/beacon-firmware/partitions.csv \
+              firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-ota.bin
+            espflash save-image --merge --skip-padding --chip esp32c3 \
+              --partition-table firmware-rust/beacon-firmware/partitions.csv \
+              firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-factory.bin
+            test "$(wc -c < output/stability-ota.bin)" -le 2031616
+            sha256sum output/stability-factory.bin output/stability-ota.bin > output/SHA256SUMS.txt
+          '
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtomicBeacon-Hybrid-ESP32C3-${{ github.sha }}
+          path: |
+            output/stability-factory.bin
+            output/stability-ota.bin
+            output/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
