@@ -4,7 +4,7 @@
 
 這是一個以 **ESP32-C3 SuperMini** 為核心的 Multiband 6 電波授時實驗專案，整合 **USB 有線控制、Wi-Fi 控制、無須加入外部 Wi-Fi 的離線操作，以及繁體中文專用控制介面**。
 
-> **專案狀態：** 本專案是 [Robert（Rob）Longbottom 原作 MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon) 的實驗性衍生版本。完整原始碼目前存放於 **`develop`**，`main` 保留供後續審核後的穩定版本。雲端編譯成功不等於實機驗證通過。
+> **專案狀態：** 本專案是 [Robert（Rob）Longbottom 原作 MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon) 的實驗性衍生版本。完整原始碼可於 **`main`** 查看，`develop` 用於開發與測試。雲端編譯成功不等於實機驗證通過。
 
 
 ## 繁體中文版下載檔案
@@ -37,6 +37,23 @@
 本版本使用固定的繁體中文介面，沒有中英文切換選單。安裝 `stability-factory-zh-TW.bin` 後，裝置內建的 Wi-Fi 控制頁與初始設定頁會顯示繁體中文。使用 USB 控制時，請開啟相同版本發布的 `USB-Control-zh-TW.html`。
 
 語言差異只限於使用者介面；授時協定、電波頻率、傳輸格式及共用控制邏輯均與英文版相同。技術代碼及原始日誌不刻意翻譯。
+
+## 自製硬體與材料清單
+
+以下為本專案作者實際使用的麵包板原型，並非原作者的 LC 共振電路。
+
+| 材料 | 規格 | 數量 |
+| --- | --- | --- |
+| 開發板 | ESP32-C3 SuperMini | 1 |
+| 麵包板 | 免焊式 | 1 |
+| 串聯電阻 | 220 Ω（額定功率未記錄） | 1 |
+| 空心發射線圈 | 0.3 mm 漆包線、直徑約 40 mm、20 圈 | 1 |
+| USB-C 線 | 電源及 USB 控制 | 1 |
+| 測試手錶 | Casio GW-BX5600-1A1 | 1 |
+
+![自製授時發射器線路圖](hardware-circuit.svg)
+
+依照片及韌體 `PIN_ANTENNA = 1` 推定接線為 GPIO 1 → 220 Ω → 空心線圈 → GND；照片腳位標示不完全清晰，實際接線仍需核對。電感量未量測；此圖不代表已完成 GPIO 電氣安全或射頻量測驗證。
 
 ## 實際授時測試
 
