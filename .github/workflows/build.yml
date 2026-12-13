@@ -10,6 +10,7 @@ on:
       - "firmware-rust/**"
       - "data/**"
       - "USB-Control.html"
+      - "tools/build_locale.py"
       - ".github/ci/**"
       - ".github/workflows/build.yml"
   pull_request:
@@ -28,8 +29,14 @@ jobs:
   esp32c3:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [zh-TW, en]
     steps:
       - uses: actions/checkout@v4
+      - name: Generate locale-locked Wi-Fi, Setup AP and USB UI
+        run: python3 tools/build_locale.py --locale "${{ matrix.locale }}" --apply --out output
       - name: Verify required source files
         shell: bash
         run: |
@@ -57,16 +64,19 @@ jobs:
               --partition-table firmware-rust/beacon-firmware/partitions.csv \
               firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-factory.bin
             test "$(wc -c < output/stability-ota.bin)" -le 2031616
-            (cd output && sha256sum stability-factory.bin stability-ota.bin > SHA256SUMS.txt)
+            mv output/stability-factory.bin output/stability-factory-${{ matrix.locale }}.bin
+            mv output/stability-ota.bin output/stability-ota-${{ matrix.locale }}.bin
+            (cd output && sha256sum stability-factory-${{ matrix.locale }}.bin stability-ota-${{ matrix.locale }}.bin > SHA256SUMS-${{ matrix.locale }}.txt)
           '
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: AtomicBeacon-Hybrid-ESP32C3-${{ github.sha }}
+          name: AtomicBeacon-Hybrid-ESP32C3-${{ matrix.locale }}-${{ github.sha }}
           path: |
-            output/stability-factory.bin
-            output/stability-ota.bin
-            output/SHA256SUMS.txt
+            output/stability-factory-${{ matrix.locale }}.bin
+            output/stability-ota-${{ matrix.locale }}.bin
+            output/SHA256SUMS-${{ matrix.locale }}.txt
+            output/USB-Control-${{ matrix.locale }}.html
           if-no-files-found: error
           retention-days: 30
 
@@ -82,16 +92,20 @@ jobs:
       - name: Download successful build artifacts
         uses: actions/download-artifact@v4
         with:
-          name: AtomicBeacon-Hybrid-ESP32C3-${{ github.sha }}
+          pattern: AtomicBeacon-Hybrid-ESP32C3-*-${{ github.sha }}
+          merge-multiple: true
           path: release-assets
       - name: Verify binary files and SHA256 checksums
         shell: bash
         run: |
           set -euo pipefail
           cd release-assets
-          test -s stability-factory.bin
-          test -s stability-ota.bin
-          sha256sum -c SHA256SUMS.txt
+          for locale in zh-TW en; do
+            test -s "stability-factory-${locale}.bin"
+            test -s "stability-ota-${locale}.bin"
+            test -s "USB-Control-${locale}.html"
+            sha256sum -c "SHA256SUMS-${locale}.txt"
+          done
       - name: Publish pre-release with BIN downloads
         shell: bash
         env:
@@ -102,21 +116,21 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="$GITHUB_REF_NAME"
             gh release create "$tag" \
-              release-assets/stability-factory.bin \
-              release-assets/stability-ota.bin \
-              release-assets/SHA256SUMS.txt \
+              release-assets/*.bin \
+              release-assets/SHA256SUMS-*.txt \
+              release-assets/USB-Control-*.html \
               --verify-tag \
               --title "AtomicBeacon-Hybrid $tag" \
-              --notes "Version-tag build from commit $GITHUB_SHA. Pre-release until physical ESP32-C3 and watch synchronization are verified. Keep a known-good firmware backup." \
+              --notes "Two independent variants: zh-TW (Traditional Chinese) and en (English). Each includes its own factory BIN, OTA BIN, USB control HTML and SHA256 checksums. Build from commit $GITHUB_SHA. Pre-release until physical hardware verification." \
               --prerelease
           else
             tag="dev-${GITHUB_SHA:0:12}"
             gh release create "$tag" \
-              release-assets/stability-factory.bin \
-              release-assets/stability-ota.bin \
-              release-assets/SHA256SUMS.txt \
+              release-assets/*.bin \
+              release-assets/SHA256SUMS-*.txt \
+              release-assets/USB-Control-*.html \
               --target "$GITHUB_SHA" \
               --title "AtomicBeacon-Hybrid development build ${GITHUB_SHA:0:12}" \
-              --notes "Automatically built from develop commit $GITHUB_SHA after successful Rust tests and ESP32-C3 compilation. Pre-release only: cloud build success does NOT mean physical flashing or RF synchronization was verified. Factory BIN may overwrite existing firmware; preserve your working backup." \
+              --notes "Traditional Chinese (zh-TW) and English (en) packages are built separately from the same source commit $GITHUB_SHA. Download matching factory BIN / OTA BIN / USB Control HTML. Pre-release only: cloud build success is NOT hardware flashing or watch synchronization verification. Preserve a known-good firmware backup." \
               --prerelease
           fi
