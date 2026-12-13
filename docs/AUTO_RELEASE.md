@@ -1,37 +1,39 @@
-# Automatically publish firmware builds to GitHub Releases
+# Automatic cloud builds and GitHub Releases
 
-## What happens automatically
+## Normal `develop` push → automatic downloadable development release
 
-1. Every relevant push to `develop` or `main` runs the ESP32-C3 firmware build and Rust tests.
-2. A successful build uploads `stability-factory.bin`, `stability-ota.bin`, and `SHA256SUMS.txt` to the GitHub Actions Artifacts section (30-day retention).
-3. If you push a version tag beginning with `v`, **that same workflow rebuilds the exact tagged commit** and publishes the three files to a GitHub **Pre-release**, *but only after the tests and build succeed*. Checksums are verified in the release job.
+When you push updated firmware sources, build settings, or this workflow to **develop**, GitHub Actions runs:
 
-A normal source push does **not** publish a Release or advertise it as a hardware-verified stable version.
+1. Core Rust tests and an ESP32-C3 build.
+2. Conversion to `stability-factory.bin` and `stability-ota.bin`.
+3. SHA256 checksum creation and verification.
+4. Upload to temporary **Actions Artifacts** (30-day retention).
+5. **Automatic GitHub Pre-release**, tagged `dev-<12-character-commit-SHA>`, with both BIN files and `SHA256SUMS.txt`.
 
-## One-time release procedure from Windows PowerShell
+**There is no need to manually create a tag for regular development builds.** Every qualifying successful push to `develop` creates its own reproducible pre-release.
 
-The repository's full source lives on the `develop` branch. After committing and pushing the next source changes, create a unique tag on the validated commit:
+Check your downloads on the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) (the Releases page may show a **Pre-releases** category). The compile and publish jobs are separately visible in [Actions](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions).
+
+An unchanged `develop` branch does not trigger new builds: a relevant new commit is needed. If the build fails, no new Release is published.
+
+## Named version releases
+
+For a deliberately named version, you can still create and push a unique `v...` tag. The workflow will rebuild that commit and attach the BIN files to a versioned Pre-release:
 
 ```powershell
 cd E:\AtomicBeacon-Windows-Builder\AtomicBeacon-Hybrid-repo
 git fetch origin
 git switch develop
 git pull --ff-only origin develop
-
-# Example only. Choose a NEW version tag for each release.
-git tag -a v0.1.26-stability.8-hybrid.1 -m "AtomicBeacon-Hybrid v0.1.26 stability.8 CI build 1"
+git tag -a v0.1.26-stability.8-hybrid.1 -m "Hybrid test build"
 git push origin v0.1.26-stability.8-hybrid.1
 ```
 
-Alternatively: GitHub → Releases → Draft a new release → Choose a tag → Create a new tag with Target `develop`, then publish. The tag push triggers the workflow; the workflow will create the Pre-release if one does not already exist. **Prefer the Git command method above** so the automation creates the Release, avoiding duplicate-release conflicts.
+Avoid reusing an existing tag. Do not manually create the GitHub Release before this automated workflow, because it would conflict with the release job.
 
-See the [Actions page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions) for the new run. If successful, files become available at the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases).
+## Security and safety
 
-## Safety and limitations
-
-- Do not reuse an existing tag: release tags should be immutable.
-- This CI checks building and checksum integrity, **not** physical flash or signal generation.
-- Factory images may erase existing flash content; back up your known-working firmware before hardware testing.
-- The `publish-release` job alone has `contents: write` permission; the compile job is read-only.
-- Repository Settings → Actions → General → Workflow permissions may need to permit writing via `GITHUB_TOKEN` for releases (the job explicitly requests `contents: write`).
-- Preserve upstream GPL and hardware CERN-OHL licensing and attribution with every release.
+- Build jobs use read-only repository permissions; only the publish job requests `contents: write`.
+- Keep upstream GPL software and CERN-OHL-S hardware license notices intact.
+- All automated releases are labeled **Pre-release**. Cloud compilation is not proof of RF output, USB compatibility or physical-device flashing success.
+- Preserve the firmware BIN that actually synchronized the watch until a new build has been fully verified.
