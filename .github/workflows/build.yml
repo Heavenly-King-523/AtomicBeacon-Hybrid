@@ -53,7 +53,7 @@ jobs:
               --partition-table firmware-rust/beacon-firmware/partitions.csv \
               firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-factory.bin
             test "$(wc -c < output/stability-ota.bin)" -le 2031616
-            sha256sum output/stability-factory.bin output/stability-ota.bin > output/SHA256SUMS.txt
+            (cd output && sha256sum stability-factory.bin stability-ota.bin > SHA256SUMS.txt)
           '
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
