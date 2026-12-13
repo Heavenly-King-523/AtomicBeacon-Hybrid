@@ -2,7 +2,7 @@
 
 > **獨立繁體中文版：** GitHub Actions 會從同一份已審查的授時核心編譯繁體中文專用韌體，內建繁體中文 Wi-Fi 與初始設定頁面；另提供繁體中文 USB 控制頁。程式日誌、協定識別碼與技術參數保留必要的原文。請下載檔名包含 **`zh-TW`** 的檔案，不要與英文版混用。
 
-這是一個以 **ESP32-C3 SuperMini** 為核心的 Multiband 6 電波授時實驗專案，整合 **USB 有線控制、Wi-Fi 控制、無須加入外部 Wi-Fi 的離線操作，以及繁體中文／English 雙語介面**。
+這是一個以 **ESP32-C3 SuperMini** 為核心的 Multiband 6 電波授時實驗專案，整合 **USB 有線控制、Wi-Fi 控制、無須加入外部 Wi-Fi 的離線操作，以及繁體中文專用控制介面**。
 
 > **專案狀態：** 本專案是 [Robert（Rob）Longbottom 原作 MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon) 的實驗性衍生版本。完整原始碼目前存放於 **`develop`**，`main` 保留供後續審核後的穩定版本。雲端編譯成功不等於實機驗證通過。
 
@@ -26,19 +26,17 @@
 | 六局訊號 | BPC 68.5 kHz、JJY40、JJY60、WWVB、MSF、DCF77 |
 | USB 控制 | 使用晶片原生 USB Serial/JTAG 與瀏覽器 Web Serial；不需要加入外部 Wi-Fi |
 | Wi-Fi 控制 | 一般 Wi-Fi 網頁、初始設定熱點（Setup AP）、NTP 同步 |
-| **雙語介面** | **🌐 繁體中文／English**；依瀏覽器語言預設、可手動切換並記憶選擇 |
+| **專用介面** | **繁體中文**；Wi-Fi／初始設定／USB 控制頁均固定為繁體中文版本 |
 | 授時操作 | 選擇授時台、時間同步、每日排程、開始／停止、診斷日誌 |
 | WWVB | 預設高精度 1-bit PWM；可啟用實驗性的 8-bit 弱載波模式 |
 | 韌體更新 | OTA 更新及實驗性的瀏覽器 Factory BIN 燒錄（**後者尚未實機驗證**） |
 | 雲端編譯 | GitHub Actions 產生 Factory、OTA BIN 與 SHA256，成功後發布測試版 |
 
-## 語言切換方式
+## 繁體中文版使用方式
 
-在 **Wi-Fi 控制頁**、**Setup AP 初始設定頁**，以及獨立的 **`USB-Control.html`**，找到 **🌐 Language / 語言** 選單，即可切換「繁體中文」與「English」，**不用重新連接 ESP32**。瀏覽器允許儲存時，會保留你的語言選擇；這個設定只存於瀏覽器，不會傳送到裝置或改動 Wi-Fi 設定。
+本版本使用固定的繁體中文介面，沒有中英文切換選單。安裝 `stability-factory-zh-TW.bin` 後，裝置內建的 Wi-Fi 控制頁與初始設定頁會顯示繁體中文。使用 USB 控制時，請開啟相同版本發布的 `USB-Control-zh-TW.html`。
 
-主要選單、按鈕、說明與警示會翻譯；授時台代碼、頻率及原始除錯日誌維持原樣。第一版雙語化仍可能有部分動態訊息未翻譯。
-
-**提醒：** Wi-Fi 網頁是編譯進 ESP32 的韌體資源，因此要在實體裝置看見新語言選單，必須燒錄從新版原始碼編譯的韌體；`USB-Control.html` 則可直接從 `develop` 下載測試。
+語言差異只限於使用者介面；授時協定、電波頻率、傳輸格式及共用控制邏輯均與英文版相同。技術代碼及原始日誌不刻意翻譯。
 
 ## 實際授時測試
 
