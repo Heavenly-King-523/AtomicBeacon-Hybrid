@@ -68,9 +68,14 @@ try {
     $forbidden | ForEach-Object { Write-Host $_.FullName }
     throw 'Import aborted for inspection.'
   }
-  $suspicious = @($files | Where-Object { $_.Extension -in @('.rs','.toml','.env','.txt','.md','.yml','.yaml','.js','.html') } |
-    Select-String -Pattern '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN .*PRIVATE KEY-----)' -List -ErrorAction SilentlyContinue)
-  if ($suspicious.Count -gt 0) { throw 'Possible credential or private key found; manual review required.' }
+  $suspicious = @($files | Where-Object { $_.Extension -in @('.rs','.toml','.env','.txt','.md','.yml','.yaml','.js','.html') } | Where-Object {
+    $text = [IO.File]::ReadAllText($_.FullName)
+    $text -match '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN .*PRIVATE KEY-----)'
+  })
+  if ($suspicious.Count -gt 0) {
+    $suspicious | ForEach-Object { Write-Host "Possible credential in $($_.FullName)" -ForegroundColor Red }
+    throw 'Possible credential or private key found; manual review required.'
+  }
   # Keep this repository's curated README / CI workflow / ignore rules and prior project docs.
   $keep = @('README.md','.gitignore','.github/workflows/build.yml')
   foreach ($file in $files) {
