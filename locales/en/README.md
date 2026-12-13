@@ -55,6 +55,23 @@ This is the project owner's actual breadboard prototype, distinct from the upstr
 
 The inferred wiring is GPIO 1 → 220 Ω → air-core coil → GND, based on the photo and firmware `PIN_ANTENNA = 1`. Pin labels are not fully legible in the photo; verify physical connections. Inductance has not been measured, and this diagram does not establish GPIO electrical safety or measured RF performance.
 
+## Custom bench hardware and materials
+
+This is the project owner's breadboard setup, distinct from the upstream PCB and LC resonant antenna design.
+
+| Item | Specification | Qty |
+| --- | --- | --- |
+| MCU board | ESP32-C3 SuperMini | 1 |
+| Breadboard | Solderless | 1 |
+| Series resistor R1 | 220 Ω (power rating unconfirmed) | 1 |
+| Air-core coil L1 | Approx. 40 mm diameter, 20 turns, 0.3 mm enamelled wire | 1 |
+| USB-C cable | Power and USB control | 1 |
+| Receiving watch | Casio GW-BX5600-1A1 | 1 |
+
+![Custom bench wiring](hardware-wiring.svg)
+
+Firmware defines GPIO 1 as the RF output. The illustrated GPIO 1 → 220 Ω → air-core coil → GND series circuit is inferred from the photograph and firmware; physical pin placement remains to be confirmed. Coil inductance, peak current and switching transients have not been measured. Direct GPIO drive is not electrically qualified; verify current limits and inductive-load protection before reproducing. Intended for low-power near-field experiments only.
+
 ## Verified watch synchronization
 
 With a breadboard ESP32-C3 SuperMini, series resistor, hand-wound air-core coil and **Casio GW-BX5600-1A1**, the project owner reported at least one successful synchronization for:
@@ -87,7 +104,7 @@ All results are individual functional observations, **not** a statistical reliab
 - [`pcb/`](pcb), [`enclosure/`](enclosure): original-derived hardware and enclosure materials.
 - [`docs/`](docs): test logs, multilingual guides, and installation notes.
 
-The language selection changes **only display text**, not the underlying protocol identifiers or API payloads.
+The language edition changes **only display text**, not the underlying protocol identifiers or API payloads.
 
 ## Original author, license, and contributions
 
