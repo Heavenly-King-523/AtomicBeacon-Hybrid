@@ -362,5 +362,77 @@
 
     window.onload = scanNetworks;
   </script>
-<section style="margin:1em"><h2>System diagnostics</h2><button id="setupLogRefresh">Refresh logs</button><pre id="setupLogs" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section><script>document.getElementById('setupLogRefresh').onclick=async()=>{try{const r=await fetch('/api/logs',{cache:'no-store'});if(!r.ok)throw Error(r.status);document.getElementById('setupLogs').textContent=(await r.json()).logs.join('\n')}catch(e){document.getElementById('setupLogs').textContent=String(e)}};</script></body>
+<section style="margin:1em"><h2>System diagnostics</h2><button id="setupLogRefresh">Refresh logs</button><pre id="setupLogs" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section><script>document.getElementById('setupLogRefresh').onclick=async()=>{try{const r=await fetch('/api/logs',{cache:'no-store'});if(!r.ok)throw Error(r.status);document.getElementById('setupLogs').textContent=(await r.json()).logs.join('\n')}catch(e){document.getElementById('setupLogs').textContent=String(e)}};</script>
+<script>
+/* Hybrid bilingual UI layer — GPL-3.0-only. Upstream copyright notices retained. */
+(function(){
+"use strict";
+const translationEntries=[["Install App","安裝應用程式"],["Broadcast","電波發射"],["Network","網路設定"],["Firmware OTA","韌體 OTA"],["Diagnostics","診斷紀錄"],["ESP32 hardware based MultiBand 6 Worldwide Radio Atomic Clock Simulator","ESP32 硬體式全球六局電波授時模擬器"],["Active Status","運作狀態"],["STANDBY","待命"],["Broadcasting","發射中"],["Active Station","目前授時台"],["Carrier Frequency","載波頻率"],["Station Local Time","授時台當地時間"],["Atomic Reference (UTC)","原子時間基準（UTC）"],["▶ Start Broadcast (15m)","▶ 開始發射（15 分鐘）"],["⏹ Stop","⏹ 停止"],["Broadcast Mode & Stations","發射模式與授時台"],["Single Station:","單一授時台："],["Single Station","單一授時台"],["🔄 Carousel Mode","🔄 輪播模式"],["Carousel Mode:","輪播模式："],["Time Signal Station","授時訊號台"],["Custom Time Offset (Hours)","自訂時間偏移（小時）"],["Note (World Time):","注意（世界時間）："],["WWVB experimental weak carrier (8-bit; default precision 1-bit)","WWVB 實驗性弱載波（8 bit；預設高精度 1 bit）"],["Select Stations in Rotation","選擇輪播授時台"],["Duration per Station (Minutes)","各授時台發射時間（分鐘）"],["Total Carousel Duration:","輪播總時間："],["Daily Schedule","每日排程"],["Enable Automatic Daily Broadcast","啟用每日自動發射"],["Broadcast Start Time","開始發射時間"],["Duration (Min)","持續時間（分鐘）"],["Save Broadcast Settings","儲存授時設定"],["Wi-Fi Connection Status","Wi-Fi 連線狀態"],["Connected","已連線"],["Connected Network","目前連接網路"],["Signal Quality (RSSI)","訊號品質（RSSI）"],["IP Address","IP 位址"],["mDNS Hostname","mDNS 主機名稱"],["Join New Wi-Fi Network","加入其他 Wi-Fi 網路"],["🔍 Scan Networks","🔍 搜尋網路"],["Nearby Wi-Fi Networks","附近 Wi-Fi 網路"],["Network SSID","網路 SSID"],["Network Password","網路密碼"],["Show","顯示"],["Hide","隱藏"],["Save & Connect to Wi-Fi","儲存並連接 Wi-Fi"],["📶 Wi-Fi & RF Radio Power","📶 Wi-Fi 與無線電功率"],["RF Transmit Power:","無線發射功率："],["Enable Modem Sleep (DTIM Power Saving)","啟用數據機休眠（DTIM 省電）"],["Lock to 20 MHz Bandwidth (HT20)","鎖定 20 MHz 頻寬（HT20）"],["💾 Save Radio Settings","💾 儲存無線電設定"],["🔄 Discard & Reload","🔄 放棄變更並重新載入"],["🌐 Network Time Protocol (NTP)","🌐 網路時間協定（NTP）"],["NTP Time Server","NTP 伺服器"],["💾 Save NTP Settings","💾 儲存 NTP 設定"],["🔄 Sync Time Now","🔄 立即同步時間"],["System & Provisioning Actions","系統與初始設定"],["🔄 Reset Wi-Fi (Setup Mode)","🔄 重設 Wi-Fi（設定模式）"],["⚡ Reboot ESP32","⚡ 重新啟動 ESP32"],["Firmware & Dual-OTA Status","韌體與雙 OTA 狀態"],["Rollback Safe","支援安全回復"],["Firmware Version","韌體版本"],["Running Flash Slot","目前執行分割區"],["Next Target Slot","下次更新分割區"],["Flash Partitioning","Flash 分割區配置"],["Over-the-Air Update via GitHub Releases","透過 GitHub Releases 進行 OTA 更新"],["Firmware Binary URL (.bin)","韌體 BIN 網址"],["⬇ Review & Apply Update","⬇ 檢查並套用更新"],["Checking device...","正在檢查裝置…"],["🔄 Check for Updates","🔄 檢查更新"],["📦 Releases","📦 發布版本"],["Direct Browser Binary Upload","瀏覽器直接上傳 BIN"],["📤 Upload & Flash Binary","📤 上傳並燒錄 BIN"],["Hardware & Health Telemetry","硬體與系統健康狀態"],["🔄 Refresh","🔄 更新"],["Free Heap Memory","可用 Heap 記憶體"],["Min Free Heap","最低可用 Heap"],["System Uptime","系統運作時間"],["Wi-Fi Signal","Wi-Fi 訊號"],["Bedside Sync (GPIO 3)","床邊授時（GPIO 3）"],["BOOT Pin (GPIO 9)","BOOT 腳位（GPIO 9）"],["Live System Log Console","即時系統日誌"],["Auto-Scroll","自動捲動"],["Pause","暫停"],["Download TXT","下載 TXT"],["📋 Copy","📋 複製"],["🗑️ Clear","🗑️ 清除"],["[Connecting to live system diagnostics...]","[正在連線至即時診斷系統…]"],["Information","資訊"],["BPC — China (Shangqiu) - 68.5 kHz","BPC — 中國（商丘）- 68.5 kHz"],["WWVB — USA (Fort Collins) - 60.0 kHz","WWVB — 美國（科林斯堡）- 60.0 kHz"],["MSF — UK (Anthorn) - 60.0 kHz","MSF — 英國（安索恩）- 60.0 kHz"],["DCF77 — Germany (Mainflingen) - 77.5 kHz","DCF77 — 德國（邁因弗林根）- 77.5 kHz"],["JJY40 — Japan East (Fukushima) - 40.0 kHz","JJY40 — 日本東部（福島）- 40.0 kHz"],["JJY60 — Japan West (Kyushu) - 60.0 kHz","JJY60 — 日本西部（九州）- 60.0 kHz"],["TimeStation Wi-Fi Setup","TimeStation Wi-Fi 設定"],["Connect your atomic clock simulator to Wi-Fi so it can sync with atomic Stratum-1 reference time via NTP.","將授時模擬器連接至 Wi-Fi，即可透過 NTP 同步高精度時間。"],["Nearby 2.4 GHz Network","附近的 2.4 GHz 網路"],["Scanning networks...","正在搜尋網路…"],["Network Name (SSID)","網路名稱（SSID）"],["Wi-Fi Password","Wi-Fi 密碼"],["Save & Connect","儲存並連線"],["Connecting to Network","正在連線至網路"],["Your Wi-Fi details were saved. The setup hotspot will now close.","Wi-Fi 設定已儲存，設定用熱點即將關閉。"],["Reconnect your phone to your home network, then open","請將手機重新連接到家用網路，再開啟"],["in your browser.","。"],["Select a Wi-Fi network","選擇 Wi-Fi 網路"],["Select a network","選擇網路"],["✎ Enter network name manually...","✎ 手動輸入網路名稱…"],["✎ Enter hidden network name...","✎ 輸入隱藏網路名稱…"],["System diagnostics","系統診斷"],["Refresh logs","更新日誌"],["Please choose or enter a Wi-Fi network.","請選擇或輸入 Wi-Fi 網路。"],["Saving...","儲存中…"],["Failed to save credentials. Please try again.","儲存連線設定失敗，請重試。"],["Bedside Manual Sync:","床邊手動授時："],["Clear Logs","清除日誌"],["Download","下載"],["Copy","複製"],["Reload","重新整理"]];
+const enToZh=new Map(translationEntries);
+const zhToEn=new Map(translationEntries.map(([en,zh])=>[zh,en]));
+const key="atomicbeacon.language";
+let language;
+try{language=localStorage.getItem(key)}catch(e){}
+if(language!=="en" && language!=="zh-TW")language=/^zh\b/i.test(navigator.language||"")?"zh-TW":"en";
+const ignored=new Set(["SCRIPT","STYLE","NOSCRIPT","CODE","PRE","TEXTAREA","SVG"]);
+function replaceText(node){
+ if(!node||!node.parentElement||ignored.has(node.parentElement.tagName))return;
+ const original=node.nodeValue;
+ const plain=original.trim();
+ if(!plain)return;
+ const translated=(language==="zh-TW"?enToZh:zhToEn).get(plain);
+ if(translated && plain!==translated)node.nodeValue=original.replace(plain,translated);
+}
+function translateElement(el){
+ if(!el||el.nodeType!==1||ignored.has(el.tagName)||el.closest("pre,code,script,style,textarea,svg"))return;
+ for(const attr of ["title","placeholder","aria-label"]){
+  if(el.hasAttribute(attr)){
+   const original=el.getAttribute(attr);
+   const converted=(language==="zh-TW"?enToZh:zhToEn).get(original);
+   if(converted)el.setAttribute(attr,converted);
+  }
+ }
+ for(const node of Array.from(el.childNodes))if(node.nodeType===3)replaceText(node);
+}
+function translate(root){
+ if(root.nodeType===3){replaceText(root);return;}
+ if(root.nodeType!==1)return;
+ translateElement(root);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT);
+ while(walker.nextNode())translateElement(walker.currentNode);
+}
+function setLang(next){
+ language=next;
+ try{localStorage.setItem(key,next)}catch(e){}
+ document.documentElement.lang=next;
+ const select=document.getElementById("hybrid-language");
+ if(select)select.value=next;
+ translate(document.body);
+}
+function init(){
+ const holder=document.createElement("label");
+ holder.id="hybrid-language-control";
+ holder.style.cssText="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 10px;border-radius:10px;background:rgba(29,18,50,.94);color:#fff;border:1px solid #ba9ee1;z-index:100;white-space:nowrap;";
+ holder.innerHTML='<span aria-hidden="true">🌐</span><span id="hybrid-language-name">Language / 語言</span><select id="hybrid-language" aria-label="Language / 語言" style="min-width:105px;max-width:130px;border-radius:6px;padding:5px;background:#231237;color:#fff;border:1px solid #b798da"><option value="zh-TW">繁體中文</option><option value="en">English</option></select>';
+ const anchor=document.querySelector(".card") || document.body;
+ if(anchor===document.body)document.body.prepend(holder);else anchor.prepend(holder);
+ document.getElementById("hybrid-language").addEventListener("change",e=>setLang(e.target.value));
+ setLang(language);
+ const observer=new MutationObserver(changes=>{
+  for(const change of changes){
+   if(change.type==="characterData"){if(!change.target.parentElement?.closest("#hybrid-language-control"))translate(change.target);}
+   else for(const node of change.addedNodes)if(node.nodeType===1||node.nodeType===3){
+    if(node.nodeType===1&&node.closest("#hybrid-language-control"))continue;
+    translate(node);
+   }
+  }
+ });
+ observer.observe(document.body,{childList:true,characterData:true,subtree:true});
+ window.HybridLanguage={get:()=>language,set:setLang};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
+</body>
 </html>
