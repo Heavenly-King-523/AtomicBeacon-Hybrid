@@ -4,7 +4,7 @@
 
 ESP32-C3 Multiband 6 time-signal transmitter with **USB control, Wi-Fi control, offline USB operation, and a dedicated English web interface**.
 
-> **Status:** Experimental derivative of [Robert (Rob) Longbottom's MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon). Firmware source is on **`develop`**, while `main` is reserved for reviewed releases. CI builds are not a substitute for real-hardware verification.
+> **Status:** Experimental derivative of [Robert (Rob) Longbottom's MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon). Complete source is available on **`main`**; `develop` is used for development and testing. CI builds are not a substitute for real-hardware verification.
 
 
 ## English edition downloads
@@ -37,6 +37,23 @@ From the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybri
 This edition uses a fixed English interface; there is no language switch. Flash `stability-factory-en.bin` to get the English Wi-Fi dashboard and Setup AP screens. Open `USB-Control-en.html` from the matching release for English USB browser control.
 
 Only interface presentation differs. Time-signal protocols, frequencies, USB command format and firmware control logic are shared across both editions. Raw protocol identifiers and technical device logs remain unchanged.
+
+## Custom hardware and bill of materials
+
+This is the project owner's actual breadboard prototype, distinct from the upstream LC resonant design.
+
+| Component | Specification | Quantity |
+| --- | --- | --- |
+| Development board | ESP32-C3 SuperMini | 1 |
+| Breadboard | Solderless | 1 |
+| Series resistor | 220 Ω (power rating not recorded) | 1 |
+| Air-core transmitting coil | 0.3 mm enamelled wire, approx. 40 mm diameter, 20 turns | 1 |
+| USB-C cable | Power and USB control | 1 |
+| Test watch | Casio GW-BX5600-1A1 | 1 |
+
+![Custom transmitter circuit](hardware-circuit.svg)
+
+The inferred wiring is GPIO 1 → 220 Ω → air-core coil → GND, based on the photo and firmware `PIN_ANTENNA = 1`. Pin labels are not fully legible in the photo; verify physical connections. Inductance has not been measured, and this diagram does not establish GPIO electrical safety or measured RF performance.
 
 ## Verified watch synchronization
 
