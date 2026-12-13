@@ -1,6 +1,6 @@
 # Hardware verification record — 2026-12-13
 
-**Test hardware:** ESP32-C3 SuperMini, breadboard, series resistor, hand-wound air-core coil. **Receiving watch:** Casio GW-BX5600-1A1.
+**Test hardware:** ESP32-C3 SuperMini, breadboard, 220 Ω series resistor (power rating not recorded), hand-wound air-core coil (0.3 mm enamelled wire, approximately 40 mm diameter, 20 turns). **Receiving watch:** Casio GW-BX5600-1A1.
 
 **Connection:** Testing and transmission control via USB Serial/JTAG. The board was not connected to an external Wi-Fi network; an ESP32 Setup AP may still be active.
 
@@ -20,3 +20,5 @@
 **Not yet verified:** integrated browser-based BIN flashing; oscilloscope-measured RF carrier output; long-term repeatability; cross-watch compatibility.
 
 **Interpretation:** PASS means at least one successful real-watch synchronization in the reported setup. It does not establish a numerical success probability or mean transmission range.
+
+**Circuit diagrams:** [Traditional Chinese](../locales/zh-TW/hardware-circuit.svg) · [English](../locales/en/hardware-circuit.svg). GPIO 1 is the firmware carrier output; the series path to GND is inferred from the photo and requires physical pin verification.
