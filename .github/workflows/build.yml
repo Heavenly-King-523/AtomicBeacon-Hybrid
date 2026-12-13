@@ -1,0 +1,136 @@
+name: ESP32-C3 firmware build and tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop, main]
+    tags:
+      - "v*"
+    paths:
+      - "firmware-rust/**"
+      - "data/**"
+      - "USB-Control.html"
+      - "tools/build_locale.py"
+      - ".github/ci/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "firmware-rust/**"
+      - "data/**"
+      - "USB-Control.html"
+      - ".github/ci/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  esp32c3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [zh-TW, en]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate locale-locked Wi-Fi, Setup AP and USB UI
+        run: python3 tools/build_locale.py --locale "${{ matrix.locale }}" --apply --out output
+      - name: Verify required source files
+        shell: bash
+        run: |
+          test -f firmware-rust/Cargo.toml
+          test -f firmware-rust/beacon-core/src/protocols.rs
+          test -f firmware-rust/beacon-firmware/src/usb.rs
+          test -f firmware-rust/beacon-firmware/partitions.csv
+          test -f .github/ci/Dockerfile
+          test -f LICENSES/GPL-3.0.txt
+          test -f LICENSES/CERN-OHL-S-v2.txt
+      - name: Build ESP-IDF toolchain image
+        run: docker build -t atomicbeacon-hybrid-build -f .github/ci/Dockerfile .
+      - name: Run Rust core tests and compile firmware
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src/firmware-rust atomicbeacon-hybrid-build \
+            bash -ec 'cargo test --package beacon-core --target x86_64-unknown-linux-gnu && cargo build --release -p beacon-firmware'
+      - name: Export OTA and factory images
+        run: |
+          mkdir -p output
+          docker run --rm -v "$PWD:/src" -w /src atomicbeacon-hybrid-build bash -ec '
+            set -euo pipefail
+            espflash save-image --chip esp32c3 --partition-table firmware-rust/beacon-firmware/partitions.csv \
+              firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-ota.bin
+            espflash save-image --merge --skip-padding --chip esp32c3 \
+              --partition-table firmware-rust/beacon-firmware/partitions.csv \
+              firmware-rust/target/riscv32imc-esp-espidf/release/beacon-firmware output/stability-factory.bin
+            test "$(wc -c < output/stability-ota.bin)" -le 2031616
+            mv output/stability-factory.bin output/stability-factory-${{ matrix.locale }}.bin
+            mv output/stability-ota.bin output/stability-ota-${{ matrix.locale }}.bin
+            (cd output && sha256sum stability-factory-${{ matrix.locale }}.bin stability-ota-${{ matrix.locale }}.bin > SHA256SUMS-${{ matrix.locale }}.txt)
+          '
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtomicBeacon-Hybrid-ESP32C3-${{ matrix.locale }}-${{ github.sha }}
+          path: |
+            output/stability-factory-${{ matrix.locale }}.bin
+            output/stability-ota-${{ matrix.locale }}.bin
+            output/SHA256SUMS-${{ matrix.locale }}.txt
+            output/USB-Control-${{ matrix.locale }}.html
+          if-no-files-found: error
+          retention-days: 30
+
+
+  publish-release:
+    name: Automatically publish development and version pre-releases
+    needs: esp32c3
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download successful build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: AtomicBeacon-Hybrid-ESP32C3-*-${{ github.sha }}
+          merge-multiple: true
+          path: release-assets
+      - name: Verify binary files and SHA256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          for locale in zh-TW en; do
+            test -s "stability-factory-${locale}.bin"
+            test -s "stability-ota-${locale}.bin"
+            test -s "USB-Control-${locale}.html"
+            sha256sum -c "SHA256SUMS-${locale}.txt"
+          done
+      - name: Publish pre-release with BIN downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+            gh release create "$tag" \
+              release-assets/*.bin \
+              release-assets/SHA256SUMS-*.txt \
+              release-assets/USB-Control-*.html \
+              --verify-tag \
+              --title "AtomicBeacon-Hybrid $tag" \
+              --notes "Two independent variants: zh-TW (Traditional Chinese) and en (English). Each includes its own factory BIN, OTA BIN, USB control HTML and SHA256 checksums. Build from commit $GITHUB_SHA. Pre-release until physical hardware verification." \
+              --prerelease
+          else
+            tag="dev-${GITHUB_SHA:0:12}"
+            gh release create "$tag" \
+              release-assets/*.bin \
+              release-assets/SHA256SUMS-*.txt \
+              release-assets/USB-Control-*.html \
+              --target "$GITHUB_SHA" \
+              --title "AtomicBeacon-Hybrid development build ${GITHUB_SHA:0:12}" \
+              --notes "Traditional Chinese (zh-TW) and English (en) packages are built separately from the same source commit $GITHUB_SHA. Download matching factory BIN / OTA BIN / USB Control HTML. Pre-release only: cloud build success is NOT hardware flashing or watch synchronization verification. Preserve a known-good firmware backup." \
+              --prerelease
+          fi

@@ -1,0 +1,29 @@
+--- a/firmware-rust/beacon-firmware/src/carrier.rs
++++ b/firmware-rust/beacon-firmware/src/carrier.rs
+@@ -94,11 +94,16 @@
+ 
+         state.current_tick_idx.store(idx + 1, Ordering::Relaxed);
+ 
++        let low_duty = match state.carrier_freq_hz.load(Ordering::Relaxed) {
++            68_500 => 26,
++            77_500 => 12,
++            _ => 0,
++        };
+         if tick_val {
+             ledc_set_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0, 128); // 50% duty
+             ledc_update_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0);
+         } else {
+-            ledc_set_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0, 0);   // 0% duty
++            ledc_set_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0, low_duty);   // experimental residual carrier
+             ledc_update_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0);
+         }
+     }
+@@ -258,7 +263,7 @@
+         self.state.is_transmitting.store(true, Ordering::SeqCst);
+ 
+         unsafe {
+-            let duty = if initial_tick_val { 128 } else { 0 };
++            let duty = if initial_tick_val { 128 } else { match freq { 68_500 => 26, 77_500 => 12, _ => 0 } };
+             ledc_set_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0, duty);
+             ledc_update_duty(ledc_mode_t_LEDC_LOW_SPEED_MODE, ledc_channel_t_LEDC_CHANNEL_0);
+ 
