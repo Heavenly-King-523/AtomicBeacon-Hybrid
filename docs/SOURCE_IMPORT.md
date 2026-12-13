@@ -1,32 +1,40 @@
-# First import of the v8 source tree
+# Import the tested v8 firmware into GitHub
 
-The repository was initialized with documentation only; the tested firmware sources must be imported from the original full project archive. **Do not simply commit a `source.zip` as the only source: GitHub Actions needs the extracted source tree.**
+The project currently includes documentation, a validated test matrix, and a CI build workflow. **The full 125-file firmware source is not yet on GitHub.**
 
-## Source selection
+## One-time import from the existing Windows source ZIP
 
-Use the saved archive `source-hybrid-v8.zip` corresponding to **v0.1.26-stability.8-hybrid**; verify the archive before upload. Keep your verified BIN files separately until the build reproduces them.
+The prepared helper is [tools/Import-v8.ps1](../tools/Import-v8.ps1).
 
-## Windows PowerShell (Git installed)
+Requirements: **Git for Windows**, Windows PowerShell 5.1+, and GitHub permission to push to this repository.
 
-Run these commands in a new temporary directory, not in `E:\AtomicBeacon-Windows-Builder\燒錄用`:
+The default ZIP location is:
 
-```powershell
-git clone https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid.git
-cd AtomicBeacon-Hybrid
-git switch develop
-Expand-Archive -LiteralPath "E:\path\to\source-hybrid-v8.zip" -DestinationPath . -Force
-git status
-```
+`E:\AtomicBeacon-Windows-Builder\燒錄用\source.zip`
 
-Before pushing, **inspect** the extracted tree, and confirm the archive does not contain `secrets.rs`, `.env`, Wi-Fi credentials, access tokens, or private files. The upstream licensing documents must remain intact. Replace the upstream README with the project's README if the archive overwrites it, or merge the two with attribution retained.
+The script **checks that the archive reports v0.1.26-stability.8-hybrid**, verifies both GPL and CERN-OHL-S license texts are present, performs a basic secret scan, preserves the repository's README, .gitignore, and CI workflow, places the upstream README in `UPSTREAM_README.md`, and commits changes to **develop only**.
+
+Run in PowerShell:
 
 ```powershell
-git add -A
-git status --short
-git commit -m "Import v0.1.26-stability.8-hybrid firmware sources"
-git push -u origin develop
+$scriptUrl = 'https://raw.githubusercontent.com/Heavenly-King-523/AtomicBeacon-Hybrid/develop/tools/Import-v8.ps1'
+$scriptPath = Join-Path $env:TEMP 'Import-v8.ps1'
+Invoke-WebRequest -Uri $scriptUrl -OutFile $scriptPath
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scriptPath
 ```
 
-Avoid uploading your `target` folder, compiler caches, local `output` directory, or keys.
+The script first clones or updates a working copy under:
 
-After the first source import, run the core encoder tests and configure CI, then open a Pull Request from `develop` to `main` for review. Only release BINs after a successful reproducible build and a verified image.
+`E:\AtomicBeacon-Windows-Builder\AtomicBeacon-Hybrid-repo`
+
+Review the staged change summary and type **IMPORT** to commit. GitHub may prompt for login/authorization when pushing.
+
+If the ZIP is stored elsewhere, supply `-SourceZip "E:\custom\source-hybrid-v8.zip"`.
+
+**Do not place private Wi-Fi credentials or API tokens into a public GitHub repository.** The scan is only a precaution and does not replace manual review.
+
+## After import
+
+The GitHub workflow `.github/workflows/build.yml` runs core Rust tests and ESP32-C3 firmware builds on a push that touches `firmware-rust/**`. Check the [Actions tab](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions) for status. Do not treat a build artifact as hardware-validated without testing on an ESP32-C3.
+
+Do not merge `develop` into `main` until the source import, licenses, reproducible build, and required hardware behavior are reviewed.
