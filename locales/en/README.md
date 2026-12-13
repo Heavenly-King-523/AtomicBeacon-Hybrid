@@ -2,7 +2,7 @@
 
 > **Independent English edition:** GitHub Actions builds English firmware from the same reviewed radio-protocol core. The firmware has a fixed-language Wi-Fi dashboard and Setup AP, and ships with an English USB web controller. Protocol IDs and diagnostic log identifiers remain technical strings. Download files ending in **`-en`**, and do not mix them with Traditional Chinese assets.
 
-ESP32-C3 Multiband 6 time-signal transmitter with **USB control, Wi-Fi control, offline USB operation, and a bilingual (English / Traditional Chinese) web interface**.
+ESP32-C3 Multiband 6 time-signal transmitter with **USB control, Wi-Fi control, offline USB operation, and a dedicated English web interface**.
 
 > **Status:** Experimental derivative of [Robert (Rob) Longbottom's MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon). Firmware source is on **`develop`**, while `main` is reserved for reviewed releases. CI builds are not a substitute for real-hardware verification.
 
@@ -26,19 +26,17 @@ From the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybri
 | Time-signal formats | BPC 68.5 kHz, JJY40, JJY60, WWVB, MSF, DCF77 |
 | USB control | Native USB Serial/JTAG and Web Serial; no connection to an external Wi-Fi network required |
 | Wi-Fi | Standard Wi-Fi control page, Setup AP, and NTP synchronization |
-| Interface language | **🌐 繁體中文 / English**; browser language detection, manual switch, and saved preference |
+| Interface language | **English only**; Wi-Fi dashboard, Setup AP and independent USB controller |
 | Controls | Station selection, timing, scheduling, start/stop, clock sync, device logs |
 | WWVB | Default high-precision 1-bit PWM; optional experimental 8-bit reduced-carrier mode |
 | Firmware update | OTA option and experimental browser-side factory BIN flasher; **factory flasher not hardware-verified** |
 | Cloud builds | GitHub Actions produces factory BIN, OTA BIN, SHA256 checksums and development pre-releases |
 
-## Language switching / 語言切換
+## Using the independent English edition
 
-On the **Wi-Fi control page**, **Setup AP page**, or standalone **`USB-Control.html`**, use the **🌐 Language / 語言** selector to switch between **繁體中文** and **English** without reconnecting or resetting the device. The choice is stored locally in that browser (when browser storage is permitted); it is not sent to the transmitter or written to Wi-Fi configuration.
+This edition uses a fixed English interface; there is no language switch. Flash `stability-factory-en.bin` to get the English Wi-Fi dashboard and Setup AP screens. Open `USB-Control-en.html` from the matching release for English USB browser control.
 
-The interface translates common labels, buttons, warnings, and setup instructions. Technical station names, carrier frequencies, and raw diagnostic logs are intentionally preserved. Some dynamic messages may remain in their original language during this initial localization pass.
-
-**Important:** The Wi-Fi interface is part of the compiled ESP32 firmware. The updated language selector appears on a physical device **only after flashing a firmware built from this updated source**. Opening the standalone `USB-Control.html` from the `develop` branch allows previewing that page immediately.
+Only interface presentation differs. Time-signal protocols, frequencies, USB command format and firmware control logic are shared across both editions. Raw protocol identifiers and technical device logs remain unchanged.
 
 ## Verified watch synchronization
 
