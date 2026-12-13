@@ -8,12 +8,16 @@ on:
       - "v*"
     paths:
       - "firmware-rust/**"
+      - "data/**"
+      - "USB-Control.html"
       - ".github/ci/**"
       - ".github/workflows/build.yml"
   pull_request:
     branches: [main]
     paths:
       - "firmware-rust/**"
+      - "data/**"
+      - "USB-Control.html"
       - ".github/ci/**"
       - ".github/workflows/build.yml"
 
