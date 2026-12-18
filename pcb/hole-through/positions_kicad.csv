@@ -1,0 +1,22 @@
+Ref,Val,Package,PosX,PosY,Rot,Side
+"","","MountingHole_3.2mm_M3",65.500000,41.500000,0.000000,top
+"","","MountingHole_3.2mm_M3",65.500000,4.500000,0.000000,top
+"","","MountingHole_3.2mm_M3",4.500000,4.500000,0.000000,top
+"","","MountingHole_3.2mm_M3",4.500000,41.500000,0.000000,top
+"C1","1.5nF","C_Rect_L7.2mm_W3.5mm_P5.08mm",51.500000,31.500000,0.000000,top
+"C2","THT-CAP","C_Rect_L7.2mm_W3.5mm_P5.08mm",56.500000,31.500000,0.000000,top
+"C3","10uF","CP_Radial_D5.0mm_P2.50mm",29.500000,40.500000,0.000000,top
+"C4","100nF","C_Disc_D5.0mm_W2.5mm_P5.00mm",37.000000,40.500000,0.000000,top
+"D1","1N5819","D_DO-41_SOD81_P10.16mm_Horizontal",35.000000,32.500000,0.000000,top
+"J1","ANT_EXT","TerminalBlock_bornier-2_P5.08mm",63.500000,31.500000,0.000000,top
+"J2","I2C_OLED","PinHeader_1x04_P2.54mm_Vertical",12.810000,6.000000,0.000000,top
+"J3","EXT_SYNC","PinHeader_1x02_P2.54mm_Vertical",33.500000,7.000000,0.000000,top
+"L1","16x18 3.5mH","L_Radial_D16.0mm_P12.0mm_16x18_I-Type",57.000000,15.000000,0.000000,top
+"Q1","C1815","TO-92_Inline_Wide",46.000000,22.000000,0.000000,top
+"R1","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",35.000000,22.000000,0.000000,top
+"R2","220R","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",35.000000,36.000000,0.000000,top
+"R4","4.7k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",35.000000,29.000000,0.000000,top
+"R5","4.7k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",35.000000,18.500000,0.000000,top
+"R6","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",35.000000,25.500000,0.000000,top
+"SW1","SYNC_BTN","SW_PUSH_6mm",25.000000,7.000000,0.000000,top
+"U1","ESP32-C3-SuperMini","ESP32-C3-SuperMini_Socket",0.000000,46.000000,0.000000,top
