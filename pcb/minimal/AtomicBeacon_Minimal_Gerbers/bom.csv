@@ -1,0 +1,4 @@
+Designator,Quantity,Value,Footprint,Specification,MPN,Assembly
+J1 J2,2,1x8 female socket,PinSocket_1x08_P2.54mm_Vertical,2.54mm pitch vertical THT,Assembler to confirm,THT
+R1,1,220 ohm,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1/4W axial 10.16mm formed lead pitch,Assembler to confirm,THT
+L1,1,3.5 mH,L_Radial_D16mm_P12mm,16x18mm drum core 12mm pitch max 1.3mm lead diameter,Customer supplied or assembler to confirm,THT

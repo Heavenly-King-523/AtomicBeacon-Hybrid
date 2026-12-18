@@ -1,9 +1,11 @@
 # MultiBand 6 ESP32 Atomic Beacon — Hardware & PCB Designs
 
-This directory contains two printed circuit board designs for the **MultiBand 6 ESP32 Atomic Clock Beacon**, optimized for different fabrication and assembly workflows.
+This directory contains three printed circuit board designs for the **MultiBand 6 ESP32 Atomic Clock Beacon**, optimized for different fabrication and assembly workflows.
 
-Both boards integrate the RF switching driver, flyback diode protection, resonant LC tank, bulk/RF power decoupling, tactile manual sync pushbutton, $I^2C$ OLED display header, and dual antenna connections (onboard $16\times 18\text{ mm}$ drum inductor + screw terminal block).
+The original SMD and THT boards integrate the RF switching driver, flyback diode protection, resonant LC tank, bulk/RF power decoupling, tactile manual sync pushbutton, $I^2C$ OLED display header, and dual antenna connections (onboard $16\times 18\text{ mm}$ drum inductor + screw terminal block).
 
+
+**New: [Minimal direct GPIO THT board / 極簡直插版](minimal/)** — 45 × 30 mm; GPIO1 → 220 Ω → 3.5 mH → GND. Separate prototype based on successful WWVB 8-bit synchronization reported by the user. No transistor, LC tuning capacitor or SW1. [Gerber ZIP](minimal/AtomicBeacon_Minimal_Gerbers.zip); BOM and CPL are in its Gerber directory.
 
 > [!WARNING]
 > **Known SW1 ground issue / 已知 SW1 按鈕接地問題**
@@ -38,7 +40,7 @@ Both boards integrate the RF switching driver, flyback diode protection, resonan
 
 ## 📌 Pin Assignments & Boot-Safe Architecture
 
-Both designs route the RF carrier output to **GPIO 1** to guarantee 100% boot and flashing reliability:
+The original two designs route the RF carrier output to **GPIO 1** to guarantee 100% boot and flashing reliability:
 
 | Board Pin | Signal / Function | Circuit Role | Boot / Strapping Safety |
 | :--- | :--- | :--- | :--- |
@@ -56,6 +58,11 @@ Both designs route the RF carrier output to **GPIO 1** to guarantee 100% boot an
 
 ```
 pcb/
+├── minimal/                        # Minimal GPIO-direct THT (45×30 mm)
+│   ├── AtomicBeacon_Minimal.kicad_pro / .kicad_pcb / .kicad_sch
+│   ├── AtomicBeacon_Minimal_Gerbers.zip
+│   ├── AtomicBeacon_Minimal_Gerbers/ # Gerbers, drills, BOM, CPL, pad positions
+│   └── README.md
 ├── smd/                            # SMT Turnkey Carrier Board (58×36 mm)
 │   ├── MultiBand6_Beacon.kicad_pro
 │   ├── MultiBand6_Beacon.kicad_sch

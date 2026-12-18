@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 51 39" width="765" height="585">
+<rect x="-3" y="-4" width="51" height="39" fill="#f8fafc"/>
+<rect x="0" y="0" width="45" height="30" rx=".3" fill="#165c46" stroke="#123f34" stroke-width=".2"/>
+<g font-family="Arial,sans-serif" fill="#fff" text-anchor="middle" font-size="1.15">
+<text x="22.5" y="-1.4" fill="#243447" font-size="1.5">45 mm · top view / USB up</text>
+<rect x="3" y="3.5" width="18.24" height="21.5" rx=".4" fill="#182b32" stroke="#9ca3af" stroke-width=".15"/>
+<rect x="8.3" y="-.1" width="7.6" height="5" rx=".4" fill="#c4ced6" stroke="#64748b" stroke-width=".15"/>
+<text x="12.1" y="7.9">USB-C</text>
+<text x="12.1" y="13" font-size="1.5">ESP32-C3</text>
+<text x="12.1" y="14.8">SuperMini</text>
+<text x="12.1" y="23.8" fill="#f2d38d">ANTENNA</text>
+<path d="M19.74 20.24 H22.8 L23.8 19.24 V9.2 L26 7 M36.16 7 V9.2 L35.1 10.26 H29.5 L28.5 11.26 V19" stroke="#f4c77a" stroke-width=".5" fill="none"/>
+<path d="M19.74 7.54 H21.2 L22.3 6.44 V4 L23.3 3 H39 L40 4 V5 L42 7 V17.5 L40.5 19" stroke="#8fc8c5" stroke-width=".5" fill="none" stroke-dasharray=".6 .35"/>
+<rect x="3.5" y="4.0" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="5.0" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="6.54" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="7.54" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="9.08" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="10.08" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="11.620000000000001" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="12.620000000000001" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="14.16" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="15.16" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="16.7" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="17.7" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="19.240000000000002" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="20.240000000000002" r=".43" fill="#dfc588"/>
+<rect x="3.5" y="21.78" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="4.5" cy="22.78" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="4.0" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="5.0" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="6.54" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="7.54" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="9.08" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="10.08" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="11.620000000000001" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="12.620000000000001" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="14.16" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="15.16" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="16.7" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="17.7" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="19.240000000000002" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="20.240000000000002" r=".43" fill="#dfc588"/>
+<rect x="18.74" y="21.78" width="2" height="2" rx=".2" fill="#20252b" stroke="#6b7280" stroke-width=".12"/><circle cx="19.74" cy="22.78" r=".43" fill="#dfc588"/>
+<text x="16.9" y="7.9">GND</text>
+<text x="16.4" y="20.6">GPIO1</text>
+<path d="M26 7 H36.16" stroke="#bfc7cd" stroke-width=".5"/>
+<rect x="27.93" y="5.75" width="6.3" height="2.5" rx=".6" fill="#dcc5a3" stroke="#ac8d66" stroke-width=".15"/>
+<text x="31.08" y="4.8">R1 · 220 Ω</text>
+<circle cx="34.5" cy="19" r="8" fill="#222b33" stroke="#64748b" stroke-width=".25"/>
+<circle cx="34.5" cy="19" r="6.8" fill="#36434d"/>
+<text x="34.5" y="18.5" font-size="1.7">L1</text>
+<text x="34.5" y="20.6" font-size="1.5">3.5 mH</text>
+<text x="34.5" y="22.2">Ø16 mm</text>
+<circle cx="25" cy="27.5" r="1.1" fill="#f8fafc"/><circle cx="42.5" cy="2.5" r="1.1" fill="#f8fafc"/>
+<text x="13" y="28.4">MINIMAL v1.0</text>
+<text x="22.5" y="32.6" fill="#243447">30 mm height · 2-layer PCB · component outlines illustrative</text>
+</g></svg>
