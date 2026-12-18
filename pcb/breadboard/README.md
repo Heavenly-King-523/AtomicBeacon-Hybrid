@@ -2,6 +2,8 @@
 
 This directory contains the visual layout and wiring documentation for building the **MultiBand 6 ESP32 Atomic Clock Beacon** on a standard solderless breadboard.
 
+> **Simpler alternative / 極簡接法：** See the [direct GPIO breadboard layout](../minimal/BREADBOARD.md) for the resistor + interchangeable coil design.
+
 ---
 
 ## 🎨 Visual Diagram & Interactive Preview
