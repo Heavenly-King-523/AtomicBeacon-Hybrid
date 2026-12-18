@@ -37,8 +37,8 @@ H12 and J12 are separate holes on the same connected strip; G17 and J17 are like
 
 - Keep the insulated antenna body extremely close to the watch, preferably touching the case. Try different orientations. Avoid exposed metal leads touching a metallic case or bracelet.
 - 電感或自製線圈與手錶越近越好，最好絕緣本體直接貼著錶殼，必要時調整角度。不要讓裸露焊腳接觸金屬錶殼或錶帶。
-- Use either antenna without changing the circuit. The same layout is independent of the firmware-selected station, but successful reception on every band is not guaranteed.
-- 工字電感、自製線圈二選一；切換韌體電台不需修改線路。使用者已確認工字電感版 WWVB 8-bit 成功對時，其他頻段並未於此接法實測。
+- Use either antenna without changing the circuit. The same layout is independent of the firmware-selected station. All supported channels were successfully tested by the user with the hand-wound antenna; WWVB 8-bit synchronization was also confirmed with the replacement drum inductor.
+- 工字電感、自製線圈二選一；切換韌體電台不需修改線路。使用者先前已用自製線圈完成所有支援頻道的對時測試；替換成工字電感後亦已確認 WWVB 8-bit 成功對時。
 - Keep the series 220 Ω resistor; no independent driver or transient clamp is fitted. GPIO current and transient margins are not measured. See [electrical limitations](README.md#electrical-limitations--電氣限制).
 
 Hardware license: CERN-OHL-S-2.0.

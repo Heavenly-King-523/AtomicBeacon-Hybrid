@@ -5,7 +5,7 @@ This directory contains three printed circuit board designs for the **MultiBand 
 The original SMD and THT boards integrate the RF switching driver, flyback diode protection, resonant LC tank, bulk/RF power decoupling, tactile manual sync pushbutton, $I^2C$ OLED display header, and dual antenna connections (onboard $16\times 18\text{ mm}$ drum inductor + screw terminal block).
 
 
-**New: [Minimal direct GPIO THT board / 極簡直插版](minimal/)** — 45 × 30 mm; GPIO1 → 220 Ω → 3.5 mH → GND. Separate prototype based on successful WWVB 8-bit synchronization reported by the user. No transistor, LC tuning capacitor or SW1. [Gerber ZIP](minimal/AtomicBeacon_Minimal_Gerbers.zip); BOM and CPL are in its Gerber directory.
+**New: [Minimal direct GPIO THT board / 極簡直插版](minimal/)** — 45 × 30 mm; GPIO1 → 220 Ω → 3.5 mH → GND. Based on the user's successful all-channel tests with a hand-wound antenna and WWVB 8-bit synchronization with the replacement drum inductor; PCB fabrication pending. No transistor, LC tuning capacitor or SW1. [Gerber ZIP](minimal/AtomicBeacon_Minimal_Gerbers.zip); BOM and CPL are in its Gerber directory.
 
 > [!WARNING]
 > **Known SW1 ground issue / 已知 SW1 按鈕接地問題**
