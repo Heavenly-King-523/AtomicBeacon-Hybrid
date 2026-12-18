@@ -1,0 +1,5 @@
+Designator,Mid X,Mid Y,Layer,Rotation,Comment
+J1,4.50mm,16.11mm,Top,0,1x8 socket
+J2,19.74mm,16.11mm,Top,0,1x8 socket
+R1,31.08mm,23.00mm,Top,0,220R
+L1,34.50mm,11.00mm,Top,0,3.5mH

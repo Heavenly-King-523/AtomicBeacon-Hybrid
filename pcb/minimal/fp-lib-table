@@ -1,0 +1,7 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "AtomicBeacon_Minimal")(type "KiCad")(uri "${KIPRJMOD}/AtomicBeacon_Minimal.pretty")(options "")(descr "Minimal carrier custom inductor footprint"))
+  (lib (name "Connector_PinSocket_2.54mm")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Connector_PinSocket_2.54mm.pretty")(options "")(descr "KiCad standard socket library"))
+  (lib (name "Resistor_THT")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Resistor_THT.pretty")(options "")(descr "KiCad standard resistor library"))
+  (lib (name "MountingHole")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/MountingHole.pretty")(options "")(descr "KiCad standard mounting holes"))
+)
