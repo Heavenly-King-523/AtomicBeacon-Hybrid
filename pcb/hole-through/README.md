@@ -48,12 +48,12 @@ All components use standard through-hole footprints available on DigiKey, Mouser
 ## ⚡ Transistor Pinout Note ($Q_1$)
 
 The board silkscreen features clear visual pin markings for the TO-92 transistor:
-- **Default Footprint:** Asian standard **E-C-B** pinout (e.g., **2SC1815**, **2SC945**, **KSC1815**):
+- **Actual PCB hole order:** C-B-E from top to bottom. Check the exact transistor datasheet and form its leads as necessary; an E-C-B package cannot be assumed to drop straight in:
   - Top Pin = **Collector** (`C`) $\to$ Tank Switched Node
   - Middle Pin = **Base** (`B`) $\to$ Base Resistor $R_1$
   - Bottom Pin = **Emitter** (`E`) $\to$ Ground
 - **Alternative US Pinout (2N2222 / 2N3904):**
-  - Standard American TO-92 pinout is **E-B-C**. If using a 2N2222 or 2N3904, cross the Base and Collector leads or gently splay them to match the labeled holes: Pin 1 (`E`) to Ground, Pin 2 (`C`) to Collector, Pin 3 (`B`) to Base.
+  - Pinouts vary by manufacturer and package. Verify the exact part pinout and form/insulate leads as necessary to match the PCB labels: E to Ground, C to the switched tank node, B to the base resistor.
 
 ---
 
@@ -75,9 +75,9 @@ For connecting an external ferrite rod antenna or resonant loop coil:
 
 ## 📦 Manufacturing with JLCPCB
 
-The manufacturing package is pre-compiled and fully validated:
+The existing PCB fabrication files are available below. For outsourced THT assembly, see the [PCBA assembly package / 客供料代焊資料](PCBA.md). The placement and BOM files require assembler approval before production:
 
-- **Gerber & Drill ZIP:** [`MultiBand6_Beacon_THT_Gerbers.zip`](file:///Users/robertlongbottom/dev/MultiBand6-ESP32-AtomicBeacon/pcb/hole-through/MultiBand6_Beacon_THT_Gerbers.zip)
+- **Gerber & Drill ZIP:** [`MultiBand6_Beacon_THT_Gerbers.zip`](MultiBand6_Beacon_THT_Gerbers.zip)
 - **Ordering Parameters:**
   - **Base Material:** FR-4
   - **Layers:** 2 Layers
@@ -86,7 +86,7 @@ The manufacturing package is pre-compiled and fully validated:
   - **PCB Color:** Green, Blue, Black, Purple, etc. (any standard color)
   - **Surface Finish:** HASL with lead or Lead-free HASL
   - **Copper Weight:** $1\text{ oz}$ ($35\,\mu\text{m}$)
-  - **SMT Assembly:** **None / No** (all components are hand-soldered through-hole parts)
+  - **Assembly:** THT only; choose manual insertion/wave soldering if ordering PCBA. See [PCBA.md](PCBA.md).
 
 ---
 
@@ -94,7 +94,7 @@ The manufacturing package is pre-compiled and fully validated:
 
 For the cleanest and easiest hand-soldering assembly, solder components in order of physical height:
 
-1. **Lowest Profile:** Resistors $R_1, R_2, R_4, R_5, R_6$ and Diode $D_1$ (bend leads $90^\circ$ and lay flat against the PCB). *Ensure $D_1$ cathode band aligns with the double-line silkscreen mark towards $+5\text{V}$*.
+1. **Lowest Profile:** Resistors $R_1, R_2, R_4, R_5, R_6$ and Diode $D_1$ (bend leads $90^\circ$ and lay flat against the PCB). *Ensure $D_1$ cathode band aligns with the double-line silkscreen mark towards the tank high node after R2 (not directly to ESP32 5V)*.
 2. **Capacitors & Headers:** Ceramic capacitor $C_4$, film capacitors $C_1, C_2$, pin headers $J_2, J_3$, and the $2\times 1\times 8$ female socket for $U_1$.
 3. **Transistor & Button:** $Q_1$ TO-92 transistor (observe `E-C-B` markings) and tactile pushbutton $SW_1$.
 4. **Tall Components:** Electrolytic capacitor $C_3$ (observe `+`/`-` polarity), screw terminal block $J_1$, and the $16\times 18\text{ mm}$ power inductor $L_1$.

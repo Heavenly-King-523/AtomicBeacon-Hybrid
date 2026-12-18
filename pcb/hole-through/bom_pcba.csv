@@ -1,0 +1,18 @@
+Comment,Designator,Footprint,Quantity,Manufacturer Part Number,Supply,Notes
+1.5nF 50V+,C1,"Radial film or C0G, P5.08mm",1,,Customer supplied / confirm with assembler,1500pF; prefer film/C0G; confirm body fits
+10uF 25V+,C3,Radial electrolytic D5mm P2.54mm,1,,Customer supplied / confirm with assembler,Positive lead to pad 1 (+5V)
+100nF 50V,C4,Radial ceramic P5.08mm,1,,Customer supplied / confirm with assembler,Nonpolar
+1N5819,D1,DO-41 axial P10.16mm,1,1N5819,Customer supplied / confirm with assembler,"Cathode band to pad 1 (right, NET_TANK_HI)"
+2-pin screw terminal,J1,KF301-2P P5.08mm,1,,Customer supplied / confirm with assembler,Pin 1 upper (+ tank); wire entry toward right board edge
+1x4 pin header,J2,P2.54mm horizontal row,1,,Customer supplied / confirm with assembler,Pin 1 left GND
+1x2 pin header,J3,P2.54mm vertical row,1,,Customer supplied / confirm with assembler,Pin 1 upper GPIO3
+3.5mH 16x18mm drum-core inductor,L1,Radial D16mm P12mm,1,,Customer supplied / confirm with assembler,Customer-supplied if available; verify exact dimensions and pitch
+2SC1815 NPN,Q1,"TO-92, formed leads P2.54mm",1,2SC1815,Customer supplied / confirm with assembler,"Manual lead forming required if actual lead order differs: top C, middle B, bottom E; verify datasheet"
+1k 1/4W,R1,Axial DIN0207 P10.16mm,1,,Customer supplied / confirm with assembler,Nonpolar
+220R 1/4W,R2,Axial DIN0207 P10.16mm,1,,Customer supplied / confirm with assembler,Nonpolar
+4.7k 1/4W,R4,Axial DIN0207 P10.16mm,1,,Customer supplied / confirm with assembler,Nonpolar
+4.7k 1/4W,R5,Axial DIN0207 P10.16mm,1,,Customer supplied / confirm with assembler,Nonpolar
+10k 1/4W,R6,Axial DIN0207 P10.16mm,1,,Customer supplied / confirm with assembler,Nonpolar
+Momentary tactile switch,SW1,"THT, body nominal 6x6mm; pads 6.5x4.5mm",1,,Customer supplied / confirm with assembler,Confirm exact switch terminal geometry
+1x8 female socket header,U1A,P2.54mm,1,,Customer supplied / confirm with assembler,Left socket: U1 pads 1-8; assembly alias only
+1x8 female socket header,U1B,P2.54mm,1,,Customer supplied / confirm with assembler,Right socket: U1 pads 9-16; assembly alias only
