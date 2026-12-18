@@ -9,8 +9,10 @@
 - ESP32-C3 SuperMini (USB-C power / USB-C 供電).
 - Standard solderless breadboard / 一般 30 排麵包板.
 - One 220 Ω resistor / 220 Ω 電阻一顆.
-- One 3.5 mH drum inductor (16 × 18 mm, 12 mm lead spacing) **or** a hand-wound loop (0.3 mm enamelled copper wire, approx. 40 mm diameter, 20 turns).
+- One **1618 / 352 — 3.5 mH (3500 µH) drum inductor** (16 × 18 mm, 12 mm lead spacing) **or** a hand-wound loop (0.3 mm enamelled copper wire, approx. 40 mm diameter, 20 turns).
 - One insulated jumper / 一條絕緣跳線.
+
+L1 search terms / 電感搜尋關鍵字：`1618 3.5mH 工字電感`、`16x18 3500uH 352 drum core inductor`。1618 is a size code; 352 is the inductance code, not a verified manufacturer MPN. / 1618 為尺寸代碼，352 為電感值代碼，實際廠牌料號與 12 mm 腳距須向賣家確認。
 
 ## Wiring / 接線
 

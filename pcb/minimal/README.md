@@ -43,8 +43,12 @@ The all-channel result refers to the user's existing breadboard tests; the induc
 |---|---|---|
 | J1, J2 | Female socket × 2 | 1×8, 2.54 mm pitch, row spacing 15.24 mm |
 | R1 | 220 Ω | 1/4 W axial, 10.16 mm formed lead pitch |
-| L1 | 3.5 mH drum inductor | Ø16 × 18 mm, 12 mm lead spacing, 1.3 mm plated drill |
+| L1 | 1618 / 352 — 3.5 mH drum inductor | Ø16 × 18 mm, 12 mm lead spacing, 1.3 mm plated drill |
 | Plug-in module | ESP32-C3 SuperMini | Existing module, USB-powered; not soldered by the PCB assembler |
+
+**L1 sourcing / 工字電感選購料號與搜尋關鍵字：** `1618 3.5mH (3500µH / 352)` — two-lead radial open drum-core (I-type) inductor. 1618 refers to the 16 × 18 mm body size; 352 is the three-digit inductance code (35 × 10² µH). These are generic size/value identifiers, not a verified manufacturer-specific MPN or LCSC code. The [upstream hardware description](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon#hardware) specifies this size and inductance but does not identify the manufacturer. Confirm 12 mm lead spacing and fit with the supplier before ordering.
+
+搜尋：`1618 3.5mH 工字電感`、`16x18 3500uH 工字型電感`、`1618 352 I-type drum core inductor`。選擇兩腳直插、開放式工字磁芯；1618 是尺寸規格，352 是電感值代碼，並非已核實的品牌專屬料號。購買前確認腳距約 12 mm，勿誤買 3.5 µH、350 µH 或共模電感。
 
 H1/H2 are optional Ø2.2 mm unplated M2 mounting holes, not BOM components. USB points toward the board top. Verify the actual module pinout, header spacing, inductor body/lead dimensions and lead diameter before ordering. GPIO1 is J2 pin 7; GND is J2 pin 2. Other socket pins have no copper connection. No external power connection is needed.
 
