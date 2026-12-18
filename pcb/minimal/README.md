@@ -2,13 +2,30 @@
 
 **45 × 30 mm, 2-layer, 1.6 mm, THT.** Based on the user's successful WWVB 8-bit weak-carrier synchronization using a direct GPIO drive, not the transistor LC circuit. This is a separate prototype PCB; the prior SMD and THT boards are unchanged.
 
-依使用者已成功完成 WWVB 8-bit 弱載波對時的接法設計，無電晶體、無電容、無外接按鈕、無外接顯示器、無自繞線圈。其他協定未在此板實測；本 PCB 尚未實際打樣。
+依使用者已成功完成 WWVB 8-bit 弱載波對時的接法設計，無電晶體、無電容、無外接按鈕、無外接顯示器；標準 PCB 使用工字電感，麵包板則可替換為自製線圈。其他協定未在此板實測；本 PCB 尚未實際打樣。
 
 ```
 ESP32-C3 GPIO1 ── R1 220 Ω ── L1 3.5 mH ── GND
 ```
 
 ![Top assembly drawing](assembly_top.svg)
+
+## Standard solderless breadboard / 一般麵包板接法
+
+![Minimal breadboard wiring — ESP32-C3, 220 Ω and interchangeable inductor or hand-wound loop](breadboard_layout.svg)
+
+[Full-size wiring diagram / 放大接線圖](breadboard_layout.svg) · [Pin-by-pin instructions / 逐孔接線說明](BREADBOARD.md)
+
+> [!IMPORTANT]
+> **Close proximity is essential / 極簡接法請盡量貼近手錶**
+>
+> The direct GPIO drive is intended for very short-range magnetic coupling. Place the 3.5 mH drum inductor or hand-wound loop as close as possible to the watch, ideally with the insulated inductor/coil body directly touching the watch case. Rotate or move the watch to find the best reception orientation; avoid contacting exposed component leads or conductive PCB pads with a metal watch case or bracelet.
+>
+> 極簡接法為近距離磁場耦合，請讓工字電感或自製線圈與電波手錶的距離越近越好，最好直接將**絕緣的電感本體或線圈貼著手錶外殼**，並視接收狀況移動或旋轉手錶。金屬錶殼及錶帶不要接觸裸露的引腳或 PCB 焊盤。
+>
+> **Universal wiring / 通用接法：** Both the drum inductor and hand-wound antenna use the same GPIO1 → 220 Ω → antenna → GND circuit; use either one, not both in series or parallel. The wiring does not need to change when selecting another supported time station in firmware. Actual receive performance can vary by frequency, coil and watch; WWVB 8-bit has been confirmed on the user's drum-inductor breadboard setup, not all six stations on every antenna.
+>
+> 工字電感及自製線圈皆採同一接法，二選一即可。切換韌體支援的授時電台時不需重新接線，但各頻率、天線與手錶的接收效果可能不同；使用者已確認工字電感版 WWVB 8-bit 成功對時，其餘電台不列為已實測。
 
 ## Components / 物料
 
