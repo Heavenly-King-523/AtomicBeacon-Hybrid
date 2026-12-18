@@ -1,8 +1,19 @@
 # MultiBand 6 ESP32 Atomic Beacon — Hardware & PCB Designs
 
-This directory contains two complete, production-ready printed circuit board designs for the **MultiBand 6 ESP32 Atomic Clock Beacon**, optimized for different fabrication and assembly workflows.
+This directory contains two printed circuit board designs for the **MultiBand 6 ESP32 Atomic Clock Beacon**, optimized for different fabrication and assembly workflows.
 
 Both boards integrate the RF switching driver, flyback diode protection, resonant LC tank, bulk/RF power decoupling, tactile manual sync pushbutton, $I^2C$ OLED display header, and dual antenna connections (onboard $16\times 18\text{ mm}$ drum inductor + screw terminal block).
+
+
+> [!WARNING]
+> **Known SW1 ground issue / 已知 SW1 按鈕接地問題**
+>
+> The upstream author reported that the manual-sync button on a fabricated PCB may lack a reliable GND connection. The affected board revision (THT or SMD) was not specified; this is a precaution for both versions, not a confirmed defect in both. Before applying power, check continuity from the SW1 GND pads to a verified board GND (e.g. the ESP32 GND pin). If continuity is absent, ask the assembler to connect the SW1 ground pad to a verified GND point with an insulated jumper. Do not connect the GPIO3/signal pads directly to GND permanently. Alternatively, leave SW1 unused and use the ESP32 BOOT button for manual sync if the installed firmware supports it; do not hold BOOT during power-up unless entering the bootloader is intended.
+>
+> 原作者曾回報實際製作的 PCB 上，手動授時按鈕可能沒有可靠的 GND 接地。回報未指明受影響的板本（THT 或 SMD），因此兩種版本均提醒檢查，並非已確認兩者都有缺陷。請在斷電時，量測 SW1 的 GND 焊盤與已確認的板上 GND（例如 ESP32 的 GND 腳位）是否導通；若不導通，請代焊廠用絕緣跳線將 SW1 接地端接至可靠 GND，勿將 GPIO3 訊號端永久短接到地。也可不使用 SW1，改用韌體支援的 ESP32 BOOT 按鈕手動授時；除非要進入燒錄模式，否則不要在上電時按住 BOOT。
+>
+> **Documentation notice only / 僅補充提醒：** PCB layout, schematic, Gerber, BOM and CPL remain unchanged. This is not a verified hardware fix.
+
 
 ---
 
