@@ -61,24 +61,23 @@ pcb/smd/
 ├── MultiBand6_Beacon.kicad_pro     # KiCad 10 / 9 Project file
 ├── MultiBand6_Beacon.kicad_sch     # KiCad Schematic file
 ├── MultiBand6_Beacon.kicad_pcb     # KiCad 2-Layer PCB Layout file (58x36 mm)
-├── MultiBand6_Beacon_Gerbers.zip   # Ready-to-order Gerbers + Drill archive for JLCPCB
 ├── MultiBand6_Beacon-drc.rpt       # Clean KiCad DRC Report (0 errors, 0 warnings, 0 unconnected)
 ├── make_pcb.py                     # Automated Python layout & manufacturing generator
-├── MultiBand6_Beacon_Gerbers/      # Raw JLCPCB-formatted Gerbers & Drills
-│   ├── MultiBand6_Beacon-F_Cu.gtl
-│   ├── MultiBand6_Beacon-B_Cu.gbl
-│   ├── MultiBand6_Beacon-F_Mask.gts
-│   ├── MultiBand6_Beacon-B_Mask.gbs
-│   ├── MultiBand6_Beacon-F_Silkscreen.gto
-│   ├── MultiBand6_Beacon-B_Silkscreen.gbo
-│   ├── MultiBand6_Beacon-F_Paste.gtp
-│   ├── MultiBand6_Beacon-B_Paste.gbp
-│   ├── MultiBand6_Beacon-Edge_Cuts.gm1
-│   ├── MultiBand6_Beacon-PTH.drl   # Plated Through-Hole Drill file
-│   ├── MultiBand6_Beacon-NPTH.drl  # Non-Plated Through-Hole Drill file
-│   └── MultiBand6_Beacon-job.gbrjob
-├── bom.csv                         # SMT Bill of Materials (with LCSC Basic Part #s)
-└── positions.csv                   # Centroid Pick-and-Place (CPL) file (calibrated coordinates & rotations)
+└── MultiBand6_Beacon_Gerbers/      # Gerbers, drills and separate assembly CSVs
+    ├── MultiBand6_Beacon-F_Cu.gtl
+    ├── MultiBand6_Beacon-B_Cu.gbl
+    ├── MultiBand6_Beacon-F_Mask.gts
+    ├── MultiBand6_Beacon-B_Mask.gbs
+    ├── MultiBand6_Beacon-F_Silkscreen.gto
+    ├── MultiBand6_Beacon-B_Silkscreen.gbo
+    ├── MultiBand6_Beacon-F_Paste.gtp
+    ├── MultiBand6_Beacon-B_Paste.gbp
+    ├── MultiBand6_Beacon-Edge_Cuts.gm1
+    ├── MultiBand6_Beacon-PTH.drl   # Plated Through-Hole Drill file
+    ├── MultiBand6_Beacon-NPTH.drl  # Non-Plated Through-Hole Drill file
+    ├── MultiBand6_Beacon-job.gbrjob
+    ├── bom.csv                     # SMT Bill of Materials (with LCSC part numbers)
+    └── positions.csv               # Centroid Pick-and-Place (CPL) file
 ```
 
 > [!NOTE]
@@ -119,13 +118,13 @@ All 11 SMD parts below are **JLCPCB Basic Components** ($0.00 part-loading fee):
 
 1. **PCB Fabrication:**
    * Go to [JLCPCB.com](https://jlcpcb.com/) and click **Order Now**.
-   * Upload `MultiBand6_Beacon_Gerbers.zip` (located in this folder).
+   * Create a fabrication ZIP from the Gerber and drill files in [`MultiBand6_Beacon_Gerbers/`](MultiBand6_Beacon_Gerbers/) (exclude the CSV files), then upload it.
    * Dimensions: **58 mm × 36 mm** (auto-detected).
    * Layers: **2 Layers**, Thickness: **1.6 mm**, Surface Finish: **HASL (with lead)** or **LeadFree HASL**.
 2. **SMT Assembly:**
    * Turn ON **PCB Assembly** (Assemble Top Side).
-   * Upload `bom.csv` as the **BOM**.
-   * Upload `positions.csv` as the **CPL (Pick-and-Place)** file.
+   * Upload [`bom.csv`](MultiBand6_Beacon_Gerbers/bom.csv) separately as the **BOM**.
+   * Upload [`positions.csv`](MultiBand6_Beacon_Gerbers/positions.csv) separately as the **CPL (Pick-and-Place)** file.
    * All 11 SMD parts are automatically assigned as **Basic Parts** ($0.00 setup fees).
    * Confirm the 3D preview alignment and place your order!
 
