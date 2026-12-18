@@ -1,14 +1,24 @@
 # AtomicBeacon Minimal v1.0 / 極簡直插版
 
-**45 × 30 mm, 2-layer, 1.6 mm, THT.** Based on the user's successful WWVB 8-bit weak-carrier synchronization using a direct GPIO drive, not the transistor LC circuit. This is a separate prototype PCB; the prior SMD and THT boards are unchanged.
+**45 × 30 mm, 2-layer, 1.6 mm, THT.** Based on the direct GPIO drive circuit that the user has successfully tested on every supported time-signal channel with a hand-wound antenna; WWVB 8-bit weak-carrier synchronization was also confirmed after replacing the antenna with a 3.5 mH drum inductor. This is a separate prototype PCB; the prior SMD and THT boards are unchanged.
 
-依使用者已成功完成 WWVB 8-bit 弱載波對時的接法設計，無電晶體、無電容、無外接按鈕、無外接顯示器；標準 PCB 使用工字電感，麵包板則可替換為自製線圈。其他協定未在此板實測；本 PCB 尚未實際打樣。
+極簡 GPIO 直接驅動接法已由使用者以自製線圈完成所有支援頻道的對時測試；將自製線圈替換為 3.5 mH 工字電感後，亦已成功完成 WWVB 8-bit 弱載波對時。無電晶體、無電容、無外接按鈕、無外接顯示器。標準 PCB 採用工字電感，實體 PCB 尚未打樣。
 
 ```
 ESP32-C3 GPIO1 ── R1 220 Ω ── L1 3.5 mH ── GND
 ```
 
 ![Top assembly drawing](assembly_top.svg)
+
+## Validation status / 測試完成狀態
+
+| Configuration / 測試配置 | Result / 結果 |
+|---|---|
+| Direct GPIO + hand-wound antenna / GPIO 直驅＋自製線圈 | All supported channels tested successfully / 全部支援頻道對時測試完成 |
+| Direct GPIO + 3.5 mH drum inductor / GPIO 直驅＋工字電感 | WWVB 8-bit weak-carrier synchronization confirmed / WWVB 8-bit 弱載波對時成功 |
+| Minimal PCB v1.0 / 極簡實體 PCB | Layout checks passed; fabrication pending / 設計檢查通過，尚未打樣 |
+
+The all-channel result refers to the user's existing breadboard tests; the inductor is an alternative antenna for the same circuit. / 全頻道測試結果來自使用者先前的麵包板實測，工字電感為相同線路的替換天線。
 
 ## Standard solderless breadboard / 一般麵包板接法
 
@@ -23,9 +33,9 @@ ESP32-C3 GPIO1 ── R1 220 Ω ── L1 3.5 mH ── GND
 >
 > 極簡接法為近距離磁場耦合，請讓工字電感或自製線圈與電波手錶的距離越近越好，最好直接將**絕緣的電感本體或線圈貼著手錶外殼**，並視接收狀況移動或旋轉手錶。金屬錶殼及錶帶不要接觸裸露的引腳或 PCB 焊盤。
 >
-> **Universal wiring / 通用接法：** Both the drum inductor and hand-wound antenna use the same GPIO1 → 220 Ω → antenna → GND circuit; use either one, not both in series or parallel. The wiring does not need to change when selecting another supported time station in firmware. Actual receive performance can vary by frequency, coil and watch; WWVB 8-bit has been confirmed on the user's drum-inductor breadboard setup, not all six stations on every antenna.
+> **Universal wiring / 通用接法：** Both the drum inductor and hand-wound antenna use the same GPIO1 → 220 Ω → antenna → GND circuit; use either one, not both in series or parallel. The wiring does not need to change when selecting another supported time station in firmware. All supported channels have been tested successfully using the hand-wound antenna. WWVB 8-bit has also been confirmed with the replacement drum inductor. Reception may vary with antenna placement and watch.
 >
-> 工字電感及自製線圈皆採同一接法，二選一即可。切換韌體支援的授時電台時不需重新接線，但各頻率、天線與手錶的接收效果可能不同；使用者已確認工字電感版 WWVB 8-bit 成功對時，其餘電台不列為已實測。
+> 工字電感及自製線圈皆採同一接法，二選一即可。切換韌體支援的授時電台時不需重新接線，自製線圈已完成全部支援頻道對時測試，替換工字電感後也已確認 WWVB 8-bit 對時成功；接收效果仍可能因天線擺放及手錶而異。
 
 ## Components / 物料
 
@@ -51,6 +61,6 @@ H1/H2 are optional Ø2.2 mm unplated M2 mounting holes, not BOM components. USB 
 
 This design intentionally preserves the tested direct-drive topology and 220 Ω resistor. It has no separate inductive transient clamp or driver; GPIO switching transients and current have not been measured, so electrical safety margins are not established. Do not bypass the resistor. Use only the intended 3.3 V GPIO, with USB supply to the ESP32 module. This board is for short-range personal watch synchronization; observe applicable RF rules.
 
-直接驅動電感可能出現感應電壓尖峰，本版未加入獨立箝位保護，尚無示波器量測可確認 GPIO 電氣裕量。建議先小量打樣，不宣稱所有頻段或實體 PCB 已驗證。保留 220 Ω 串聯電阻且不得短接。
+直接驅動電感可能出現感應電壓尖峰，本版未加入獨立箝位保護，尚無示波器量測可確認 GPIO 電氣裕量。建議先小量打樣；全頻道對時已於自製線圈麵包板接法完成測試，尚非實體 PCB 的驗證結果。保留 220 Ω 串聯電阻且不得短接。
 
 Hardware license: CERN-OHL-S-2.0, see repository LICENSE and hardware license.
