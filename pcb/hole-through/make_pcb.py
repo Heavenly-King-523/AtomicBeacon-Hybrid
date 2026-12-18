@@ -688,7 +688,9 @@ def create_pcb():
 # 4. GENERATE BILL OF MATERIALS (bom.csv)
 # -------------------------------------------------------------------------
 def create_bom():
-    bom_path = os.path.join(SCRIPT_DIR, "bom.csv")
+    assembly_dir = os.path.join(SCRIPT_DIR, f"{PROJECT_NAME}_Gerbers")
+    os.makedirs(assembly_dir, exist_ok=True)
+    bom_path = os.path.join(assembly_dir, "bom.csv")
     bom_content = """Designator,Value,Package / Footprint,Lead Spacing / Pitch,Description,Recommended Part / Type
 U1,ESP32-C3 SuperMini,2x 1x8 Socket Header,P=2.54mm (600mil row spacing),RISC-V Wi-Fi/BLE MCU Module,Standard ESP32-C3 SuperMini
 Q1,C1815 (or 2N2222),TO-92,P=2.54mm Inline,Small Signal NPN RF Switch Transistor,2SC1815 (E-C-B) or 2N2222 (E-B-C)
@@ -733,9 +735,13 @@ def export_production():
 
     pcb_file = os.path.join(SCRIPT_DIR, f"{PROJECT_NAME}.kicad_pcb")
     gerber_dir = os.path.join(SCRIPT_DIR, f"{PROJECT_NAME}_Gerbers")
-    if os.path.exists(gerber_dir):
-        shutil.rmtree(gerber_dir)
+    # Preserve assembly CSVs while refreshing the fabrication outputs.
+    manufacturing_exts = {".gbl", ".gbs", ".gbp", ".gbo", ".gm1", ".gtl", ".gts", ".gtp", ".gto", ".drl", ".gbrjob", ".gbr"}
     os.makedirs(gerber_dir, exist_ok=True)
+    for filename in os.listdir(gerber_dir):
+        file_path = os.path.join(gerber_dir, filename)
+        if os.path.isfile(file_path) and os.path.splitext(filename)[1].lower() in manufacturing_exts:
+            os.remove(file_path)
 
     # 1. Refill zones and check DRC
     drc_report = os.path.join(SCRIPT_DIR, f"{PROJECT_NAME}-drc.rpt")
@@ -772,7 +778,7 @@ def export_production():
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for root, _, files in os.walk(gerber_dir):
             for file in sorted(files):
-                if file.startswith("."):
+                if file.startswith(".") or os.path.splitext(file)[1].lower() not in manufacturing_exts:
                     continue
                 file_path = os.path.join(root, file)
                 zf.write(file_path, arcname=file)

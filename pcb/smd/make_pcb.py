@@ -8,8 +8,8 @@ Creates:
   1. MultiBand6_Beacon.kicad_pro (KiCad Project File)
   2. MultiBand6_Beacon.kicad_sch (KiCad Schematic File)
   3. MultiBand6_Beacon.kicad_pcb (2-Layer PCB Layout: SMD + THT C2 + Screw Terminal J1)
-  4. bom.csv                    (JLCPCB SMT Bill of Materials with Basic Part Numbers)
-  5. positions.csv              (JLCPCB CPL Centroid Pick & Place File)
+  4. MultiBand6_Beacon_Gerbers/bom.csv                    (JLCPCB SMT Bill of Materials with Basic Part Numbers)
+  5. MultiBand6_Beacon_Gerbers/positions.csv              (JLCPCB CPL Centroid Pick & Place File)
 """
 
 import os
@@ -617,9 +617,11 @@ def create_pcb():
 # 4. GENERATE JLCPCB SMT FILES (BOM & CPL)
 # -------------------------------------------------------------------------
 def create_jlcpcb_files():
-    # 1. BOM file (JLCPCB SMT Format) - Written directly to PCB_DIR
+    # 1. BOM file (JLCPCB SMT Format) - Written to the Gerber directory
     # Only verified JLCPCB BASIC components ($0.00 setup fee)
-    bom_path = os.path.join(PCB_DIR, "bom.csv")
+    assembly_dir = os.path.join(PCB_DIR, "MultiBand6_Beacon_Gerbers")
+    os.makedirs(assembly_dir, exist_ok=True)
+    bom_path = os.path.join(assembly_dir, "bom.csv")
     bom_content = """Comment,Designator,Footprint,LCSC Part #,Type
 1k,R1,R_0805_2012Metric,C17513,Basic
 220R,R2,R_0805_2012Metric,C17557,Basic
@@ -637,14 +639,14 @@ TS-1187A,SW1,SW_Push_1P1T_XKB_TS-1187A,C318884,Basic
         f.write(bom_content)
     print(f"Created JLCPCB BOM: {bom_path}")
 
-    # 2. CPL Centroid Position file (JLCPCB SMT Format) - Written directly to PCB_DIR
+    # 2. CPL Centroid Position file (JLCPCB SMT Format) - Written to the Gerber directory
     # Coordinates use bottom-left board origin (0, 36.0 in KiCad canvas -> Y_jlc = 36 - Y_canvas)
     # Rotation angles calibrated for JLCPCB tape-and-reel feeding:
     # - Resistors/Caps (0805): 0.0 for horizontal (R1), 90.0 for vertical (C1, C3, C4, R2, R4, R5, R6)
     # - D1 (SOD-123): 90.0 (Cathode pointing up)
     # - Q1 (SOT-23): 90.0 (Collector Pin 3 pointing up, Base Pin 1 bottom-left, Emitter Pin 2 bottom-right)
     # - SW1 (TS-1187A): 0.0 (Standard tape-and-reel orientation)
-    pos_path = os.path.join(PCB_DIR, "positions.csv")
+    pos_path = os.path.join(assembly_dir, "positions.csv")
     pos_content = """Designator,Val,Package,Mid X,Mid Y,Rotation,Layer
 C3,10uF,0805,28.0,32.0,90.0,top
 C4,100nF,0805,31.5,32.0,90.0,top
@@ -687,9 +689,13 @@ def export_jlcpcb_production():
 
     pcb_file = os.path.join(PCB_DIR, "MultiBand6_Beacon.kicad_pcb")
     gerber_dir = os.path.join(PCB_DIR, "MultiBand6_Beacon_Gerbers")
-    if os.path.exists(gerber_dir):
-        shutil.rmtree(gerber_dir)
+    # Preserve assembly CSVs while refreshing the fabrication outputs.
+    manufacturing_exts = {".gbl", ".gbs", ".gbp", ".gbo", ".gm1", ".gtl", ".gts", ".gtp", ".gto", ".drl", ".gbrjob", ".gbr"}
     os.makedirs(gerber_dir, exist_ok=True)
+    for filename in os.listdir(gerber_dir):
+        file_path = os.path.join(gerber_dir, filename)
+        if os.path.isfile(file_path) and os.path.splitext(filename)[1].lower() in manufacturing_exts:
+            os.remove(file_path)
 
     # 1. Refill zones, save board, and save DRC report
     drc_report = os.path.join(PCB_DIR, "MultiBand6_Beacon-drc.rpt")
@@ -726,7 +732,7 @@ def export_jlcpcb_production():
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for root, _, files in os.walk(gerber_dir):
             for file in sorted(files):
-                if file.startswith("."):
+                if file.startswith(".") or os.path.splitext(file)[1].lower() not in manufacturing_exts:
                     continue
                 file_path = os.path.join(root, file)
                 zf.write(file_path, arcname=file)

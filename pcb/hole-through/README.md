@@ -86,6 +86,8 @@ For connecting an external ferrite rod antenna or resonant loop coil:
 
 ## 📦 Manufacturing with JLCPCB
 
+- **Assembly tables / 代焊表格:** [Gerber directory](MultiBand6_Beacon_THT_Gerbers/) — [BOM](MultiBand6_Beacon_THT_Gerbers/bom_pcba.csv), [CPL](MultiBand6_Beacon_THT_Gerbers/positions.csv). Upload CSVs separately from the fabrication-only ZIP.
+
 The existing PCB fabrication files are available below. For outsourced THT assembly, see the [PCBA assembly package / 客供料代焊資料](PCBA.md). The placement and BOM files require assembler approval before production:
 
 - **Gerber & Drill ZIP:** [`MultiBand6_Beacon_THT_Gerbers.zip`](MultiBand6_Beacon_THT_Gerbers.zip)

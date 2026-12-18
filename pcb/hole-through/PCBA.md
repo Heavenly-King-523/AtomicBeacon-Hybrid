@@ -17,15 +17,17 @@ This package is derived from the existing 70 × 46 mm board. The PCB layout, cir
 
 ## 檔案 / Files
 
+BOM 與座標表集中在 Gerber 資料夾中；製板請使用純 Gerber/鑽孔 ZIP，代焊 CSV 另行上傳。 / Assembly CSVs are grouped inside the Gerber directory; use the fabrication-only ZIP for PCB production and upload assembly CSVs separately.
+
 | File | Purpose / 用途 |
 | --- | --- |
 | [MultiBand6_Beacon_THT_Gerbers.zip](MultiBand6_Beacon_THT_Gerbers.zip) | PCB fabrication ZIP; 12 original Gerber/drill/job files, byte-for-byte unchanged / 原始生產檔 |
-| [bom_pcba.csv](bom_pcba.csv) | Assembly BOM, 17 physical parts per board / 代焊用 BOM，每片 17 件 |
-| [positions.csv](positions.csv) | Matching assembly CPL, mm, top side, 17 positions / 代焊座標 |
+| [bom_pcba.csv](MultiBand6_Beacon_THT_Gerbers/bom_pcba.csv) | Assembly BOM, 17 physical parts per board / 代焊用 BOM，每片 17 件 |
+| [positions.csv](MultiBand6_Beacon_THT_Gerbers/positions.csv) | Matching assembly CPL, mm, top side, 17 positions / 代焊座標 |
 | [assembly_top.svg](assembly_top.svg) | Top-side orientation map / 正面組裝與極性圖 |
-| [pad_positions.csv](pad_positions.csv) | Exact original PCB pad coordinates and nets, including C2 / 原 PCB 孔位與網路 |
-| [positions_kicad.csv](positions_kicad.csv) | Raw KiCad 10.0.8 placement export, for traceability only / KiCad 原始匯出，非下單檔 |
-| [bom.csv](bom.csv) | Original descriptive BOM / 保留原始物料表 |
+| [pad_positions.csv](MultiBand6_Beacon_THT_Gerbers/pad_positions.csv) | Exact original PCB pad coordinates and nets, including C2 / 原 PCB 孔位與網路 |
+| [positions_kicad.csv](MultiBand6_Beacon_THT_Gerbers/positions_kicad.csv) | Raw KiCad 10.0.8 placement export, for traceability only / KiCad 原始匯出，非下單檔 |
+| [bom.csv](MultiBand6_Beacon_THT_Gerbers/bom.csv) | Original descriptive BOM / 保留原始物料表 |
 
 ## 下單與供料 / Ordering and sourcing
 

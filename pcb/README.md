@@ -60,14 +60,15 @@ pcb/
 │   ├── MultiBand6_Beacon.kicad_pro
 │   ├── MultiBand6_Beacon.kicad_sch
 │   ├── MultiBand6_Beacon.kicad_pcb
-│   ├── MultiBand6_Beacon_Gerbers.zip   # JLCPCB manufacturing archive
 │   ├── MultiBand6_Beacon-drc.rpt       # Clean DRC report (0 violations)
 │   ├── make_pcb.py                     # Python generator script
 │   ├── MultiBand6_Beacon_Top.png
 │   ├── MultiBand6_Beacon_3D_Isometric.png
 │   ├── README.md                       # SMT ordering & assembly guide
-│   ├── bom.csv                         # BOM with LCSC Basic Part numbers
-│   └── positions.csv                   # Centroid CPL pick-and-place file
+│   └── MultiBand6_Beacon_Gerbers/
+│       ├── (Gerber and drill files)
+│       ├── bom.csv                     # BOM
+│       └── positions.csv               # CPL
 │
 ├── hole-through/                   # 100% Through-Hole DIY Board (70×46 mm)
 │   ├── MultiBand6_Beacon_THT.kicad_pro
@@ -78,8 +79,15 @@ pcb/
 │   ├── make_pcb.py                       # Python generator script
 │   ├── MultiBand6_Beacon_THT_Top.png
 │   ├── MultiBand6_Beacon_THT_3D_Isometric.png
-│   ├── bom.csv                           # Complete THT parts list
-│   └── README.md                         # DIY build guide & transistor pinout note
+│   ├── README.md                         # DIY build guide
+│   ├── PCBA.md                           # Assembly guide
+│   └── MultiBand6_Beacon_THT_Gerbers/
+│       ├── (Gerber and drill files)
+│       ├── bom.csv
+│       ├── bom_pcba.csv
+│       ├── positions.csv
+│       ├── pad_positions.csv
+│       └── positions_kicad.csv
 │
 └── breadboard/                     # Solderless Breadboard Prototyping Layout
     ├── breadboard_layout.html            # Interactive visual diagram
@@ -93,14 +101,14 @@ pcb/
 
 1. **For Turnkey Assembled Boards:**
    * Go to [`pcb/smd/`](smd/).
-   * Upload `MultiBand6_Beacon_Gerbers.zip` to [JLCPCB](https://jlcpcb.com/).
-   * Enable **PCB Assembly** and upload `bom.csv` and `positions.csv`.
+   * ZIP the Gerber and drill files (excluding CSVs) in [`smd/MultiBand6_Beacon_Gerbers/`](smd/MultiBand6_Beacon_Gerbers/), then upload the ZIP to [JLCPCB](https://jlcpcb.com/).
+   * Enable **PCB Assembly** and upload [`bom.csv`](smd/MultiBand6_Beacon_Gerbers/bom.csv) and [`positions.csv`](smd/MultiBand6_Beacon_Gerbers/positions.csv) separately.
    * All 11 SMD parts (including the tactile sync button) incur **$0.00 setup fees** (100% Basic Parts).
 2. **For Hand-Soldered DIY Boards:**
    * Go to [`pcb/hole-through/`](hole-through/).
    * Upload `MultiBand6_Beacon_THT_Gerbers.zip` to [JLCPCB](https://jlcpcb.com/).
    * Select 2-layer, 1.6 mm thickness, HASL finish. No SMT assembly needed.
-   * Hand solder using standard axial passives, TO-92 transistor, and M3 hardware.
+   * Hand solder using standard axial passives, TO-92 transistor, and M3 hardware, or use the [THT PCBA instructions](hole-through/PCBA.md) for outsourced assembly.
 3. **For Solderless Breadboard Prototyping:**
    * Go to [`pcb/breadboard/`](breadboard/).
    * Open [`breadboard_layout.html`](breadboard/breadboard_layout.html) in your browser.
