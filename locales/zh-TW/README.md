@@ -51,7 +51,7 @@
 | USB-C 線 | 供電及 USB 控制 | 1 |
 | 接收手錶 | Casio GW-BX5600-1A1 | 1 |
 
-![自製實驗線路](hardware-wiring.svg)
+![自製實驗線路](../../pcb/diagrams/hand-wound-coil-zh-TW.svg)
 
 韌體預設發射腳位為 GPIO 1。圖示為依照片及韌體推定的 GPIO 1 → 220 Ω → 空心線圈 → GND 串聯回路；實體接腳仍須核對。未量測線圈電感、峰值電流或關斷瞬態，不能保證 GPIO 直接驅動的電氣安全性；若重製，應先確認電流限制與感性負載保護。僅作近距離低功率實驗。
 
@@ -68,30 +68,30 @@
 | SEL（首爾） | JJY40、JJY60 | 成功 |
 | **TPE（台北）** | **JJY40 40 kHz** | **成功** |
 
-這些是實機功能成功紀錄，**不代表已達成特定長期成功率，也不是儀器量測的電波強度證明**。USB 離線控制指的是 ESP32 未加入外部 Wi-Fi 網路；裝置本身仍可能開啟設定用 AP。參閱 [完整測試紀錄](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/docs/VALIDATION.md)。
+這些是實機功能成功紀錄，**不代表已達成特定長期成功率，也不是儀器量測的電波強度證明**。USB 離線控制指的是 ESP32 未加入外部 Wi-Fi 網路；裝置本身仍可能開啟設定用 AP。參閱 [完整測試紀錄](../../docs/testing/VALIDATION.md)。
 
 ## 下載與使用
 
 - [Releases 測試版下載](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases)：自動發布，但未經每版實機驗證。
 - [GitHub Actions 編譯紀錄](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions)：可查看成功與失敗、下載暫存產物。
-- [自動編譯與發布說明](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/docs/AUTO_RELEASE.md)。
+- [自動編譯與發布說明](../../docs/development/AUTO_RELEASE.md)。
 - Factory BIN 用於首次完整燒錄；OTA BIN 僅適用對應的 OTA 更新流程。**請勿將 OTA BIN 燒錄到 0x0。**
 - 更換韌體前，請保留已知可以成功對時的備份。
 
 ## 專案結構
 
 - [`develop` 開發分支](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop)
-- [`firmware-rust/`](firmware-rust)：Rust 協定編碼、ESP-IDF 韌體、USB 控制。
-- [`data/`](data)：內嵌 Wi-Fi 控制頁、Setup AP、PWA 資源。
-- [`USB-Control.html`](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/USB-Control.html)：獨立的 Web Serial USB 有線控制頁。
-- [`pcb/`](pcb)、[`enclosure/`](enclosure)：電路板及外殼設計。
-- [`docs/`](docs)：使用文件、授時實驗紀錄與專案開發文件。
+- [`firmware-rust/`](../../firmware-rust)：Rust 協定編碼、ESP-IDF 韌體、USB 控制。
+- [`data/`](../../data)：內嵌 Wi-Fi 控制頁、Setup AP、PWA 資源。
+- [`USB-Control.html`](../../USB-Control.html)：獨立的 Web Serial USB 有線控制頁。
+- [`pcb/`](../../pcb)、[`enclosure/`](../../enclosure)：電路板及外殼設計。
+- [`docs/`](../../docs)：使用文件、授時實驗紀錄與專案開發文件。
 
 語言版本差異只影響畫面顯示文字，不會更改授時協定代碼、API 欄位或電波輸出設定。
 
 ## 原作者及授權
 
-本專案並非原作的官方更新。**Robert（Rob）Longbottom** 與原始貢獻者保有其韌體、網頁、授時協定及硬體設計的原創貢獻；Hybrid 改良與實驗測試另行記錄。請參閱 [ATTRIBUTION.md](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/ATTRIBUTION.md)、[原始 README](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/UPSTREAM_README.md)、`LICENSE` 與 `LICENSES/`，依適用範圍保留 **GPL-3.0 軟體授權**及 **CERN-OHL-S-v2 硬體授權**。
+本專案並非原作的官方更新。**Robert（Rob）Longbottom** 與原始貢獻者保有其韌體、網頁、授時協定及硬體設計的原創貢獻；Hybrid 改良與實驗測試另行記錄。請參閱 [ATTRIBUTION.md](../../ATTRIBUTION.md)、[原始 README](../../docs/archive/UPSTREAM_README.md)、`LICENSE` 與 `LICENSES/`，依適用範圍保留 **GPL-3.0 軟體授權**及 **CERN-OHL-S-v2 硬體授權**。
 
 ## 已知限制
 

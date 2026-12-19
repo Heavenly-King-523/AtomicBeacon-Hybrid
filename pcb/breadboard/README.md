@@ -8,16 +8,16 @@ This directory contains the visual layout and wiring documentation for building 
 
 ## 🎨 Visual Diagram & Interactive Preview
 
-* **Interactive HTML Preview:** Open [`breadboard_layout.html`](breadboard_layout.html) in any web browser.
-* **Vector Graphic (SVG):** View [`breadboard_layout.svg`](breadboard_layout.svg) directly in GitHub, VS Code, or an image viewer.
+* **Interactive HTML Preview:** Open [`option-a-breadboard.html`](../diagrams/option-a-breadboard.html) in any web browser.
+* **Vector Graphic (SVG):** View [`option-a-breadboard.svg`](../diagrams/option-a-breadboard.svg) directly in GitHub, VS Code, or an image viewer.
 
 ---
 
 ## Option B — Direct GPIO + LC tank / 原作者 Option B 直驅諧振接法
 
-![Option B schematic and breadboard wiring](option_b_layout.svg)
+![Option B schematic and breadboard wiring](../diagrams/option-b-breadboard.svg)
 
-[View full-size SVG / 放大接線圖](option_b_layout.svg) · [Original author’s Option B / 原作者線路](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon#option-b-direct-gpio-drive-minimalist-bench--desk-use)
+[View full-size SVG / 放大接線圖](../diagrams/option-b-breadboard.svg) · [Original author’s Option B / 原作者線路](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon#option-b-direct-gpio-drive-minimalist-bench--desk-use)
 
 ```
 GPIO1 ── Cblock 1 µF ── Rdamp 220 Ω ──┬── L1 3.5 mH ──┬── GND

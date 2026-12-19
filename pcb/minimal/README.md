@@ -8,7 +8,7 @@
 ESP32-C3 GPIO1 ── R1 220 Ω ── L1 3.5 mH ── GND
 ```
 
-![Top assembly drawing](assembly_top.svg)
+![Top assembly drawing](../diagrams/minimal-assembly-top.svg)
 
 ## Validation status / 測試完成狀態
 
@@ -22,15 +22,15 @@ The all-channel result refers to the user's existing breadboard tests; the induc
 
 ## Original author's Option B / 原作者 Option B
 
-For the original direct-GPIO circuit with a DC-blocking capacitor and parallel LC tank, see the [Option B wiring SVG](../breadboard/option_b_layout.svg) and [assembly guide](../breadboard/README.md). This is a separate reference circuit, not the Minimal PCB wiring.
+For the original direct-GPIO circuit with a DC-blocking capacitor and parallel LC tank, see the [Option B wiring SVG](../diagrams/option-b-breadboard.svg) and [assembly guide](../breadboard/README.md). This is a separate reference circuit, not the Minimal PCB wiring.
 
-原作者的 Option B 另有隔直電容及並聯 LC 諧振電路，請見 [SVG 接線圖](../breadboard/option_b_layout.svg)。此為獨立參考接法，不影響極簡 PCB 及其測試紀錄。
+原作者的 Option B 另有隔直電容及並聯 LC 諧振電路，請見 [SVG 接線圖](../diagrams/option-b-breadboard.svg)。此為獨立參考接法，不影響極簡 PCB 及其測試紀錄。
 
 ## Standard solderless breadboard / 一般麵包板接法
 
-![Minimal breadboard wiring — ESP32-C3, 220 Ω and interchangeable inductor or hand-wound loop](breadboard_layout.svg)
+![Minimal breadboard wiring — ESP32-C3, 220 Ω and interchangeable inductor or hand-wound loop](../diagrams/minimal-breadboard.svg)
 
-[Full-size wiring diagram / 放大接線圖](breadboard_layout.svg) · [Pin-by-pin instructions / 逐孔接線說明](BREADBOARD.md)
+[Full-size wiring diagram / 放大接線圖](../diagrams/minimal-breadboard.svg) · [Pin-by-pin instructions / 逐孔接線說明](BREADBOARD.md)
 
 > [!IMPORTANT]
 > **Close proximity is essential / 極簡接法請盡量貼近手錶**

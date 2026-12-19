@@ -19,7 +19,9 @@ The original SMD and THT boards integrate the RF switching driver, flyback diode
 
 ---
 
-**[Upstream Option B / 原作者 Option B](breadboard/option_b_layout.svg)** — direct GPIO with series DC-blocking capacitor, 220 Ω resistor and parallel LC tank; [breadboard wiring guide](breadboard/README.md). Separate from the tested Minimal design.
+**[Upstream Option B / 原作者 Option B](diagrams/option-b-breadboard.svg)** — direct GPIO with series DC-blocking capacitor, 220 Ω resistor and parallel LC tank; [breadboard wiring guide](breadboard/README.md). Separate from the tested Minimal design.
+
+**[All wiring and assembly diagrams / 全部接線與組裝圖](diagrams/README.md)** — SVG illustrations and interactive Option A HTML, including both localized hand-wound coil diagrams.
 
 ## 🧭 Hardware Design Comparison
 
@@ -98,10 +100,15 @@ pcb/
 │       ├── pad_positions.csv
 │       └── positions_kicad.csv
 │
+├── diagrams/                       # All hardware SVG and interactive diagrams
+│   ├── option-a-breadboard.svg / .html
+│   ├── option-b-breadboard.svg
+│   ├── minimal-breadboard.svg
+│   ├── minimal-assembly-top.svg
+│   ├── tht-assembly-top.svg
+│   ├── hand-wound-coil-en.svg / hand-wound-coil-zh-TW.svg
+│   └── README.md
 └── breadboard/                     # Solderless Breadboard Prototyping Layout
-    ├── breadboard_layout.html            # Interactive visual diagram
-    ├── breadboard_layout.svg             # Full vector graphic wiring diagram
-    ├── option_b_layout.svg               # Upstream Option B schematic and breadboard wiring
     └── README.md                         # Breadboard wiring guide & row mapping
 ```
 
@@ -121,7 +128,7 @@ pcb/
    * Hand solder using standard axial passives, TO-92 transistor, and M3 hardware, or use the [THT PCBA instructions](hole-through/PCBA.md) for outsourced assembly.
 3. **For Solderless Breadboard Prototyping:**
    * Go to [`pcb/breadboard/`](breadboard/).
-   * Open [`breadboard_layout.html`](breadboard/breadboard_layout.html) in your browser.
+   * Open [`option-a-breadboard.html`](diagrams/option-a-breadboard.html) in your browser.
    * Follow the step-by-step row mapping to wire up the circuit in under 5 minutes without soldering.
 
 ---
