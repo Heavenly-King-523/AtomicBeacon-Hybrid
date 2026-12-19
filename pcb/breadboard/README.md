@@ -13,6 +13,34 @@ This directory contains the visual layout and wiring documentation for building 
 
 ---
 
+## Option B — Direct GPIO + LC tank / 原作者 Option B 直驅諧振接法
+
+![Option B schematic and breadboard wiring](option_b_layout.svg)
+
+[View full-size SVG / 放大接線圖](option_b_layout.svg) · [Original author’s Option B / 原作者線路](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon#option-b-direct-gpio-drive-minimalist-bench--desk-use)
+
+```
+GPIO1 ── Cblock 1 µF ── Rdamp 220 Ω ──┬── L1 3.5 mH ──┬── GND
+                                    └── C1 1.5 nF ──┘
+```
+
+| Component / 元件 | Specification / 規格 | Breadboard holes / 孔位 |
+|---|---|---|
+| ESP32-C3 SuperMini | USB-powered; GPIO1 F7, GND F2 | B1–B8 / F1–F8 |
+| Cblock | 1 µF or 100 nF, non-polar / 無極性隔直電容 | H7 → H10 |
+| Rdamp | 220 Ω, 1/4 W | I10 → I14 |
+| L1 | 3.5 mH / 3500 µH (352), 16 × 18 mm (1618), I-type drum core / 工字電感 | J14 → J19 |
+| C1 | 1.5 nF (1500 pF, 152), film or C0G/NP0, ≥50 V / 薄膜或陶瓷電容 | F14 → F19 |
+| GND jumper / 接地跳線 | Insulated wire / 絕緣導線 | G2 → G19 |
+
+All connections within a given F–J strip are electrically common. The diagram uses separate holes to avoid crowding. Shape the leads gently or use insulated extensions if the actual lead spacing does not match. The parallel LC tank has a nominal resonance of approximately 69.46 kHz. The series capacitor blocks DC, but is not a dedicated voltage-transient clamp.
+
+同一排 F–J 孔位內部相通，圖中電感與電容為**並聯**，隔直電容和 220 Ω 電阻為**串聯**。腳距不同時請使用絕緣延長線，不要將多個引腳硬塞進同一孔。只透過 USB 供電，不接 5 V 電源軌。此接法名目諧振頻率約 69.46 kHz，隔直電容不等同獨立突波箝位保護。建議將絕緣的電感本體貼近手錶。
+
+**Validation / 測試狀態：** This is the upstream reference Option B, not the user's verified two-component Minimal circuit. It is supplied as a separate wiring reference; no all-channel test result is claimed for Option B. / 此為原作者 Option B 參考接法，與已完成全頻道測試的極簡接法不同，不共用實測紀錄。
+
+---
+
 ## 📌 Circuit Overview & Boot-Safe Pinout
 
 * **MCU:** ESP32-C3 SuperMini mounted across the center ravine (Rows 1 to 8).

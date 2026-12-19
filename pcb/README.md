@@ -19,6 +19,8 @@ The original SMD and THT boards integrate the RF switching driver, flyback diode
 
 ---
 
+**[Upstream Option B / 原作者 Option B](breadboard/option_b_layout.svg)** — direct GPIO with series DC-blocking capacitor, 220 Ω resistor and parallel LC tank; [breadboard wiring guide](breadboard/README.md). Separate from the tested Minimal design.
+
 ## 🧭 Hardware Design Comparison
 
 | Specification | SMT Carrier Board ([`smd/`](smd/)) | Through-Hole DIY ([`hole-through/`](hole-through/)) | Solderless Breadboard ([`breadboard/`](breadboard/)) |
@@ -99,6 +101,7 @@ pcb/
 └── breadboard/                     # Solderless Breadboard Prototyping Layout
     ├── breadboard_layout.html            # Interactive visual diagram
     ├── breadboard_layout.svg             # Full vector graphic wiring diagram
+    ├── option_b_layout.svg               # Upstream Option B schematic and breadboard wiring
     └── README.md                         # Breadboard wiring guide & row mapping
 ```
 

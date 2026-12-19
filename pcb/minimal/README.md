@@ -20,6 +20,12 @@ ESP32-C3 GPIO1 ── R1 220 Ω ── L1 3.5 mH ── GND
 
 The all-channel result refers to the user's existing breadboard tests; the inductor is an alternative antenna for the same circuit. / 全頻道測試結果來自使用者先前的麵包板實測，工字電感為相同線路的替換天線。
 
+## Original author's Option B / 原作者 Option B
+
+For the original direct-GPIO circuit with a DC-blocking capacitor and parallel LC tank, see the [Option B wiring SVG](../breadboard/option_b_layout.svg) and [assembly guide](../breadboard/README.md). This is a separate reference circuit, not the Minimal PCB wiring.
+
+原作者的 Option B 另有隔直電容及並聯 LC 諧振電路，請見 [SVG 接線圖](../breadboard/option_b_layout.svg)。此為獨立參考接法，不影響極簡 PCB 及其測試紀錄。
+
 ## Standard solderless breadboard / 一般麵包板接法
 
 ![Minimal breadboard wiring — ESP32-C3, 220 Ω and interchangeable inductor or hand-wound loop](breadboard_layout.svg)
