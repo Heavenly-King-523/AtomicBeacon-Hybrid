@@ -10,7 +10,7 @@ An open-hardware, low-power near-field radio transmitter built on the **ESP32-C3
 
 | Assembled Hardware & Antenna | Bedroom Watch Box Deployment | 3 MultiBand 6 Watches Synced |
 | :---: | :---: | :---: |
-| <img src="docs/images/beacon_hardware_assembled.jpg" width="300" alt="Assembled ESP32 Atomic Beacon Hardware" /> | <img src="docs/images/beacon_bedroom_setup.jpg" width="300" alt="Nightstand Setup 30cm from Watch Box" /> | <img src="docs/images/watches_synced_proof.jpg" width="300" alt="Three Synced Casio MultiBand 6 Watches" /> |
+| <img src="../images/beacon_hardware_assembled.jpg" width="300" alt="Assembled ESP32 Atomic Beacon Hardware" /> | <img src="../images/beacon_bedroom_setup.jpg" width="300" alt="Nightstand Setup 30cm from Watch Box" /> | <img src="../images/watches_synced_proof.jpg" width="300" alt="Three Synced Casio MultiBand 6 Watches" /> |
 | *Custom 2-layer PCB with ESP32-C3 SuperMini & magnetic inductor antenna.* | *Operational placement ~30 cm from the watch box on the nightstand.* | *Simultaneous sync proof: Casio Wave Ceptor (`GET 1:02`), Lineage Chronograph, and Lineage Ana-Digi.* |
 
 > [!IMPORTANT]
@@ -21,7 +21,7 @@ An open-hardware, low-power near-field radio transmitter built on the **ESP32-C3
 
 > [!TIP]
 > 🚀 **Just want to get your watch syncing tonight?**  
-> Check out the **[5-Minute Quick Start Guide](QUICKSTART.md)** for 1-click in-browser web flashing — zero software installation or coding required! For watch brand setup notes, see the **[Watch Compatibility Guide](CASIO_GUIDE.md)**.
+> Check out the **[5-Minute Quick Start Guide](../guides/QUICKSTART.md)** for 1-click in-browser web flashing — zero software installation or coding required! For watch brand setup notes, see the **[Watch Compatibility Guide](../guides/CASIO_GUIDE.md)**.
 
 ---
 
@@ -58,8 +58,8 @@ The firmware defaults to **GPIO 1** for the antenna carrier output (`#define ANT
 
 > [!TIP]
 > **Custom PCBs Available:**
-> - **SMT Carrier Board (58×36 mm):** Located in [`pcb/smd/`](pcb/smd/) (or symlink [`smd/`](smd/)), uses 100% JLCPCB Basic Components ($0 setup fees) for fast turnkey assembly.
-> - **Through-Hole DIY Edition (70×46 mm):** Located in [`pcb/hole-through/`](pcb/hole-through/) (or symlink [`hole-through/`](hole-through/)), 100% hand-solderable with standard through-hole passives, TO-92 transistor, DO-41 diode, and M3 mounting holes. Zero SMD parts required. See [`hole-through/README.md`](hole-through/README.md) for BOM and build guide.
+> - **SMT Carrier Board (58×36 mm):** Located in [`pcb/smd/`](../../pcb/smd/) (or symlink [`smd/`](../../pcb/smd/)), uses 100% JLCPCB Basic Components ($0 setup fees) for fast turnkey assembly.
+> - **Through-Hole DIY Edition (70×46 mm):** Located in [`pcb/hole-through/`](../../pcb/hole-through/) (or symlink [`hole-through/`](../../pcb/hole-through/)), 100% hand-solderable with standard through-hole passives, TO-92 transistor, DO-41 diode, and M3 mounting holes. Zero SMD parts required. See [`hole-through/README.md`](../../pcb/hole-through/README.md) for BOM and build guide.
 
 > **Why GPIO 1?**
 > * **Boot & Flashing Safety:** On the ESP32-C3, GPIO 2, 8, and 9 are hardware strapping pins. Pulling GPIO 2 low (which occurs when driving an NPN transistor base to ground) prevents entering Download Boot mode over USB and causes boot lockups. **GPIO 1 is a pure GPIO/ADC with zero strapping functions**, allowing reliable cold boots and in-circuit flashing over USB.
@@ -211,7 +211,7 @@ This configuration connects directly to ESP32-C3 GPIO 1 with built-in safety aga
 
 ### Breadboard Wiring Layout (C1815 NPN Booster Circuit)
 
-> 🎨 **Visual Diagram:** A full vector graphic illustration is available in [breadboard_layout.svg](pcb/breadboard/breadboard_layout.svg) or viewable in your browser via [breadboard_layout.html](pcb/breadboard/breadboard_layout.html). (See also [`pcb/breadboard/`](pcb/breadboard/)).
+> 🎨 **Visual Diagram:** A full vector graphic illustration is available in [breadboard_layout.svg](../../pcb/diagrams/option-a-breadboard.svg) or viewable in your browser via [breadboard_layout.html](../../pcb/diagrams/option-a-breadboard.html). (See also [`pcb/breadboard/`](../../pcb/breadboard/)).
 
 Here is the top-down terminal row mapping for a standard breadboard with the **ESP32-C3 SuperMini mounted directly across the center ravine**:
 
@@ -275,11 +275,11 @@ Here is the top-down terminal row mapping for a standard breadboard with the **E
 
 ### Custom PCB Carrier Board (JLCPCB SMT-Ready)
 
-For a permanent, enclosure-friendly installation, a production-grade 2-layer carrier PCB is provided in the [`pcb/`](pcb/) folder:
+For a permanent, enclosure-friendly installation, a production-grade 2-layer carrier PCB is provided in the [`pcb/`](../../pcb/) folder:
 
 | 3D Perspective | Top Layout View |
 |:---:|:---:|
-| <img src="pcb/MultiBand6_Beacon_3D_Isometric.png" width="400" alt="3D Isometric View" /> | <img src="pcb/MultiBand6_Beacon_Top.png" width="400" alt="Top View" /> |
+| <img src="../../pcb/smd/MultiBand6_Beacon_3D_Isometric.png" width="400" alt="3D Isometric View" /> | <img src="../../pcb/smd/MultiBand6_Beacon_Top.png" width="400" alt="Top View" /> |
 
 * **Form Factor:** Clean **58 mm × 36 mm** with 4× M2.5 corner mounting holes.
 * **100% Free JLCPCB SMT Setup ($0.00 Part Loading Fee):** Pre-assembled with only 7 SMD components (MMBT2222A NPN switch, flyback clamp diode, 0805 resistors/capacitors) — all verified **JLCPCB Basic Components**.
@@ -289,21 +289,21 @@ For a permanent, enclosure-friendly installation, a production-grade 2-layer car
   * Connect an external ferrite rod or loop antenna via the dedicated **2-pin screw terminal block** (`J1`, KF301-2P, 5.08 mm pitch), located well clear of `L1` for easy screwdriver and wire access.
   * Fine-tune or customize tank resonance via the **through-hole capacitor socket** (`C2`, standard 5.08 mm pitch for film/ceramic caps).
 * **Instant Ordering:** Pre-generated Gerber archive (`MultiBand6_Beacon_Gerbers.zip`), BOM (`bom.csv`), and centroid placement (`positions.csv`) files are ready to drag-and-drop into [JLCPCB](https://jlcpcb.com/).
-* See the [**PCB Ordering & Assembly Guide**](pcb/README.md) for full instructions.
+* See the [**PCB Ordering & Assembly Guide**](../../pcb/README.md) for full instructions.
 
 ### 3D Printable Multi-Mount Enclosure & Table Stand
 
-For a clean, safe bedside installation, full 3D printable models are provided in the [`enclosure/`](enclosure/) folder:
+For a clean, safe bedside installation, full 3D printable models are provided in the [`enclosure/`](../../enclosure/) folder:
 * **Vertical Surface Mounting:** Features dual M3 screw mounting ears, cross-recessed cable-tie channels (for bedframes/poles), and a 3M Command / VHB tape well.
 * **Horizontal Nightstand / Desk Stand:** An attachable snap-on cradle with a **$45^\circ$ tilt angle** aiming the magnetic coil upward toward your watch, complete with anti-slip rubber foot recesses.
-* **No Supports Required:** All STLs print cleanly flat on standard beds. See [`enclosure/README.md`](enclosure/README.md) for STL downloads and OpenSCAD sources.
+* **No Supports Required:** All STLs print cleanly flat on standard beds. See [`enclosure/README.md`](../../enclosure/README.md) for STL downloads and OpenSCAD sources.
 
 ---
 
 ## 3. Quick Start: First-Time Setup & Flashing (ESP32-C3 SuperMini)
 
 > [!TIP]
-> Prefer a streamlined, step-by-step guide? Follow the dedicated **[5-Minute Quick Start Guide](QUICKSTART.md)**.
+> Prefer a streamlined, step-by-step guide? Follow the dedicated **[5-Minute Quick Start Guide](../guides/QUICKSTART.md)**.
 
 For new users setting up an **ESP32-C3 SuperMini** for the first time, you do **not** need to install Rust or compile code. Everything is pre-built and packaged for instant browser or USB flashing.
 
@@ -632,11 +632,11 @@ espflash save-image --merge --chip esp32c3 \
 
 This project uses a dual reciprocal copyleft licensing structure so makers and builders stay free to build, modify, and share, while protecting the designs against closed-source commercial appropriation:
 
-* **Firmware, Web UI & Tooling (`firmware-rust/`, `data/`, `docs/`):** Licensed under the **[GNU General Public License v3.0 (GPLv3)](LICENSES/GPL-3.0.txt)** (`GPL-3.0-only`).
-* **Hardware, PCB & Enclosure Designs (`pcb/`, `enclosure/`):** Licensed under the **[CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S v2)](LICENSES/CERN-OHL-S-v2.txt)** (`CERN-OHL-S-2.0`).
+* **Firmware, Web UI & Tooling (`firmware-rust/`, `data/`, `docs/`):** Licensed under the **[GNU General Public License v3.0 (GPLv3)](../../LICENSES/GPL-3.0.txt)** (`GPL-3.0-only`).
+* **Hardware, PCB & Enclosure Designs (`pcb/`, `enclosure/`):** Licensed under the **[CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S v2)](../../LICENSES/CERN-OHL-S-v2.txt)** (`CERN-OHL-S-2.0`).
 
 ### Commercial License Available
 Anyone may build, modify, or distribute this project under the reciprocal copyleft terms of **GPLv3** and **CERN-OHL-S v2** (which require making complete source code and hardware design files available under the same licenses). If you or your organization wish to manufacture, sell pre-assembled devices or kits, redistribute, or integrate this design (firmware, hardware, or enclosure) into a **proprietary, closed-source commercial product** without those copyleft source-disclosure obligations, a separate commercial license is available.
 
-Please contact **Robert Longbottom** via GitHub [@thomaslr](https://github.com/thomaslr) to discuss commercial terms. See the [`LICENSE`](LICENSE) file for complete details and third-party attributions.
+Please contact **Robert Longbottom** via GitHub [@thomaslr](https://github.com/thomaslr) to discuss commercial terms. See the [`LICENSE`](../../LICENSE) file for complete details and third-party attributions.
 

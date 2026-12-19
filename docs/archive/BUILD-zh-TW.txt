@@ -1,7 +1,7 @@
 AtomicBeacon 0.1.22-stability.1（未編譯）
 原作者 Robert Longbottom；保留 GPL-3.0-only 授權。
 
-本版優先修正網路：永久停用 Modem Sleep、取消自動 OTA 查詢、3 次 Wi-Fi 重試、保留設定 AP、取消 SO_LINGER、釋放 status/config 鎖後才傳送、避免重疊 status 請求及完整 JSON 逾時。六種 RF 編碼及輸出保持原版。OPTIONAL-RF.patch 是獨立實驗，未套用；不要與網路修正同時測試。
+本版優先修正網路：永久停用 Modem Sleep、取消自動 OTA 查詢、3 次 Wi-Fi 重試、保留設定 AP、取消 SO_LINGER、釋放 status/config 鎖後才傳送、避免重疊 status 請求及完整 JSON 逾時。六種 RF 編碼及輸出保持原版。patches/OPTIONAL-RF.patch 是獨立實驗，未套用；不要與網路修正同時測試。
 
 編譯方式（GitHub Actions）：
 1. 建立自己的 GitHub repository，將本 ZIP 解壓後的內容（含 .github 隱藏目錄）以 git push 上傳至 main。

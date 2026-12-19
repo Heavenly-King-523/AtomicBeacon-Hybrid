@@ -1,10 +1,10 @@
 # Import the tested v8 firmware into GitHub
 
-The project currently includes documentation, a validated test matrix, and a CI build workflow. **The full 125-file firmware source is not yet on GitHub.**
+> Historical record / 歷史紀錄：This describes the original import preparation. The full source has since been imported. Do not rerun the historical import over the current organized tree.
 
 ## One-time import from the existing Windows source ZIP
 
-The prepared helper is [tools/Import-v8.ps1](../tools/Import-v8.ps1).
+The prepared helper is [tools/Import-v8.ps1](../../tools/Import-v8.ps1).
 
 Requirements: **Git for Windows**, Windows PowerShell 5.1+, and GitHub permission to push to this repository.
 
@@ -12,7 +12,7 @@ The default ZIP location is:
 
 `E:\AtomicBeacon-Windows-Builder\燒錄用\source.zip`
 
-The script **checks that the archive reports v0.1.26-stability.8-hybrid**, verifies both GPL and CERN-OHL-S license texts are present, performs a basic secret scan, preserves the repository's README, .gitignore, and CI workflow, places the upstream README in `UPSTREAM_README.md`, and commits changes to **develop only**.
+The script **checks that the archive reports v0.1.26-stability.8-hybrid**, verifies both GPL and CERN-OHL-S license texts are present, performs a basic secret scan, preserves the repository's README, .gitignore, and CI workflow, originally placed the upstream README in `UPSTREAM_README.md` (now archived here as [UPSTREAM_README.md](UPSTREAM_README.md)), and commits changes to **develop only**.
 
 Run in PowerShell:
 

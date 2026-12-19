@@ -24,7 +24,7 @@ BOM 與座標表集中在 Gerber 資料夾中；製板請使用純 Gerber/鑽孔
 | [MultiBand6_Beacon_THT_Gerbers.zip](MultiBand6_Beacon_THT_Gerbers.zip) | PCB fabrication ZIP; 12 original Gerber/drill/job files, byte-for-byte unchanged / 原始生產檔 |
 | [bom_pcba.csv](MultiBand6_Beacon_THT_Gerbers/bom_pcba.csv) | Assembly BOM, 17 physical parts per board / 代焊用 BOM，每片 17 件 |
 | [positions.csv](MultiBand6_Beacon_THT_Gerbers/positions.csv) | Matching assembly CPL, mm, top side, 17 positions / 代焊座標 |
-| [assembly_top.svg](assembly_top.svg) | Top-side orientation map / 正面組裝與極性圖 |
+| [tht-assembly-top.svg](../diagrams/tht-assembly-top.svg) | Top-side orientation map / 正面組裝與極性圖 |
 | [pad_positions.csv](MultiBand6_Beacon_THT_Gerbers/pad_positions.csv) | Exact original PCB pad coordinates and nets, including C2 / 原 PCB 孔位與網路 |
 | [positions_kicad.csv](MultiBand6_Beacon_THT_Gerbers/positions_kicad.csv) | Raw KiCad 10.0.8 placement export, for traceability only / KiCad 原始匯出，非下單檔 |
 | [bom.csv](MultiBand6_Beacon_THT_Gerbers/bom.csv) | Original descriptive BOM / 保留原始物料表 |

@@ -11,8 +11,8 @@ You do **not** need to install Rust, Python, Git, or any software. Everything ca
 1. **ESP32-C3 SuperMini** board (~$2 on AliExpress/Amazon).
 2. **USB-C Data Cable** *(make sure it is a data cable, not charge-only)*.
 3. **Antenna Inductor:** 
-   * **Minimalist Bench Test:** 16×18 mm 3.5 mH radial drum inductor (or direct wire loop) connected between **GPIO 1** and **GND** (see [schematics](README.md#2-hardware-circuit-schematics--pinout)).
-   * **Full Range (1.0 m+):** The C1815 booster circuit or custom [PCB carrier](pcb/README.md).
+   * **Minimalist Bench Test:** 16×18 mm 3.5 mH radial drum inductor (or direct wire loop) connected between **GPIO 1** and **GND** (see [schematics](../archive/UPSTREAM_README.md#2-hardware-circuit-schematics--pinout)).
+   * **Full Range (1.0 m+):** The C1815 booster circuit or custom [PCB carrier](../../pcb/README.md).
 4. A computer with **Google Chrome**, **Microsoft Edge**, or **Brave** browser.
 
 > [!WARNING]
@@ -169,4 +169,4 @@ TimeStation includes a full Progressive Web App manifest (`manifest.json`), app 
 
 ---
 
-*Need advanced schematics, PCB ordering files, or want to compile from Rust source? See the full [README.md](README.md).*
+*Need advanced schematics, PCB ordering files, or want to compile from Rust source? See the full [README.md](../../README.md).*

@@ -21,4 +21,4 @@
 
 **Interpretation:** PASS means at least one successful real-watch synchronization in the reported setup. It does not establish a numerical success probability or mean transmission range.
 
-**Circuit diagrams:** [Traditional Chinese](../locales/zh-TW/hardware-circuit.svg) · [English](../locales/en/hardware-circuit.svg). GPIO 1 is the firmware carrier output; the series path to GND is inferred from the photo and requires physical pin verification.
+**Circuit diagrams:** [Traditional Chinese](../../pcb/diagrams/hand-wound-coil-zh-TW.svg) · [English](../../pcb/diagrams/hand-wound-coil-en.svg). GPIO 1 is the firmware carrier output; the series path to GND is inferred from the photo and requires physical pin verification.

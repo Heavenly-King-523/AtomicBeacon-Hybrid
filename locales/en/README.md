@@ -51,7 +51,7 @@ This is the project owner's breadboard setup, distinct from the upstream PCB and
 | USB-C cable | Power and USB control | 1 |
 | Receiving watch | Casio GW-BX5600-1A1 | 1 |
 
-![Custom bench wiring](hardware-wiring.svg)
+![Custom bench wiring](../../pcb/diagrams/hand-wound-coil-en.svg)
 
 Firmware defines GPIO 1 as the RF output. The illustrated GPIO 1 → 220 Ω → air-core coil → GND series circuit is inferred from the photograph and firmware; physical pin placement remains to be confirmed. Coil inductance, peak current and switching transients have not been measured. Direct GPIO drive is not electrically qualified; verify current limits and inductive-load protection before reproducing. Intended for low-power near-field experiments only.
 
@@ -68,24 +68,24 @@ With a breadboard ESP32-C3 SuperMini, series resistor, hand-wound air-core coil 
 | SEL | JJY 40 kHz, JJY 60 kHz | Passed |
 | **TPE (Taipei)** | **JJY 40 kHz** | **Passed** |
 
-All results are individual functional observations, **not** a statistical reliability guarantee or RF instrumentation measurement. USB-only control means the board did not join an external Wi-Fi network; its local Setup AP could still be active. See [hardware validation records](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/docs/VALIDATION.md).
+All results are individual functional observations, **not** a statistical reliability guarantee or RF instrumentation measurement. USB-only control means the board did not join an external Wi-Fi network; its local Setup AP could still be active. See [hardware validation records](../../docs/testing/VALIDATION.md).
 
 ## Downloading firmware
 
 - [Development pre-releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases): automatic, **not** physical-device certified.
 - [GitHub Actions](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions): build logs and 30-day build artifacts.
-- [Automatic build / release documentation](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/docs/AUTO_RELEASE.md).
+- [Automatic build / release documentation](../../docs/development/AUTO_RELEASE.md).
 - Factory BIN images are for a full flash; OTA BINs are for the appropriate OTA update path. **Do not flash an OTA image at address 0x0.**
 - Preserve a backup of your known-working ESP32-C3 firmware before replacing it.
 
 ## Development
 
 - [`develop` source branch](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop)
-- [`firmware-rust/`](firmware-rust): Rust core, protocol encoding, ESP-IDF firmware, USB support.
-- [`data/`](data): embedded Wi-Fi control, Setup AP UI, PWA assets.
-- [`USB-Control.html`](USB-Control.html): standalone Web Serial configuration and diagnostics.
-- [`pcb/`](pcb), [`enclosure/`](enclosure): original-derived hardware and enclosure materials.
-- [`docs/`](docs): test logs, multilingual guides, and installation notes.
+- [`firmware-rust/`](../../firmware-rust): Rust core, protocol encoding, ESP-IDF firmware, USB support.
+- [`data/`](../../data): embedded Wi-Fi control, Setup AP UI, PWA assets.
+- [`USB-Control.html`](../../USB-Control.html): standalone Web Serial configuration and diagnostics.
+- [`pcb/`](../../pcb), [`enclosure/`](../../enclosure): original-derived hardware and enclosure materials.
+- [`docs/`](../../docs): test logs, multilingual guides, and installation notes.
 
 The language edition changes **only display text**, not the underlying protocol identifiers or API payloads.
 
@@ -93,7 +93,7 @@ The language edition changes **only display text**, not the underlying protocol 
 
 This is an independent experimental derivative of **Robert (Rob) Longbottom's original project**. Credit for the original firmware, web UI, time-signal implementations and hardware remains with the upstream contributors. The Hybrid development and ESP32-C3 bench verification are separately documented.
 
-See [ATTRIBUTION.md](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/ATTRIBUTION.md), [upstream README](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/blob/develop/UPSTREAM_README.md), `LICENSE`, and `LICENSES/`. Retain GPL-3.0 software and CERN-OHL-S-v2 hardware licensing and copyright notices according to their scope. Contributions and bug reports are welcome through Issues and Pull Requests.
+See [ATTRIBUTION.md](../../ATTRIBUTION.md), [upstream README](../../docs/archive/UPSTREAM_README.md), `LICENSE`, and `LICENSES/`. Retain GPL-3.0 software and CERN-OHL-S-v2 hardware licensing and copyright notices according to their scope. Contributions and bug reports are welcome through Issues and Pull Requests.
 
 ## Known limitations
 

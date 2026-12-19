@@ -2,7 +2,7 @@
 
 [Back to minimal PCB / 返回極簡 PCB](README.md)
 
-![Wiring diagram](breadboard_layout.svg)
+![Wiring diagram](../diagrams/minimal-breadboard.svg)
 
 ## Parts / 材料
 
