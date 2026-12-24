@@ -1,172 +1,76 @@
-# ⚡ Quick Start Guide: MultiBand 6 ESP32 Beacon
+# ⚡ AtomicBeacon-Hybrid 快速入門 / Quick Start
 
-Get your Casio G-Shock or radio-controlled atomic clock syncing in **under 5 minutes**. 
+| 繁體中文 | English |
+| :--- | :--- |
+| [繁體中文版完整使用說明](../../locales/zh-TW/README.md) | [English edition guide](../../locales/en/README.md) |
+| [繁體中文韌體及 USB 控制頁](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) | [English firmware and USB controller](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) |
 
-You do **not** need to install Rust, Python, Git, or any software. Everything can be flashed directly from **Google Chrome** or **Microsoft Edge**.
+## 繁體中文
 
----
+### 1. 準備硬體
 
-## 🛠️ 1. What You Need
+- ESP32-C3 SuperMini、USB-C 資料線及支援 Web Serial 的電腦瀏覽器（例如 Chrome 或 Edge）。
+- 極簡接法：請依照 [麵包板接線指南](../../pcb/minimal/BREADBOARD.md)，使用 GPIO 1 → **220 Ω 串聯電阻** → 3.5 mH 工字電感或自製線圈 → GND。不要省略電阻，並確認開發板腳位。GPIO 2 是開機設定腳位，不可用來接天線。
+- 原作者的 Option A、Option B 與各 PCB 的接線圖請見 [接線圖總覽](../../pcb/diagrams/README.md)。極簡直驅電路的電流與感性負載瞬態尚未實測，重製前須確認電氣安全性。
 
-1. **ESP32-C3 SuperMini** board (~$2 on AliExpress/Amazon).
-2. **USB-C Data Cable** *(make sure it is a data cable, not charge-only)*.
-3. **Antenna Inductor:** 
-   * **Minimalist Bench Test:** 16×18 mm 3.5 mH radial drum inductor (or direct wire loop) connected between **GPIO 1** and **GND** (see [schematics](../archive/UPSTREAM_README.md#2-hardware-circuit-schematics--pinout)).
-   * **Full Range (1.0 m+):** The C1815 booster circuit or custom [PCB carrier](../../pcb/README.md).
-4. A computer with **Google Chrome**, **Microsoft Edge**, or **Brave** browser.
+### 2. 下載與燒錄
 
-> [!WARNING]
-> **Antenna Pin Rule:** Always connect your antenna circuit to **GPIO 1** (`IO1`).  
-> **Never connect anything to GPIO 2:** On the ESP32-C3, GPIO 2 is a hardware strapping pin. Grounding it locks the board and prevents flashing or booting!
+在本專案的 [Hybrid Releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) 選擇同一發布版本中的：
 
----
+- `stability-factory-zh-TW.bin`：首次完整燒錄。
+- `USB-Control-zh-TW.html`：繁體中文 USB 控制頁。
+- `SHA256SUMS-zh-TW.txt`：驗證 BIN 完整性。
 
-## 📥 2. Download the Factory Firmware
+若某個版本未附語言專用檔案，請選擇另一個具備完整配套檔案的發布版本，不要混用不同版本或語言。先備份已知可正常運作的韌體。
 
-Go to the **[Latest GitHub Releases](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon/releases/latest)** and download:
-
-$$\mathbf{multiband6\text{-}beacon\text{-}factory.bin}$$
-
-> [!TIP]
-> **Which file do I download?**
-> * **`multiband6-beacon-factory.bin`** *(~1.6 MB)*: **Download this one for initial setup.** It contains the bootloader, Dual-OTA partition table, and the full app.
-> * `multiband6-beacon.bin` *(~1.5 MB)*: Used only later for over-the-air (OTA) Wi-Fi updates from the web dashboard.
-
----
-
-## ⚡ 3. Flash Your ESP32-C3 SuperMini
-
-### 🌟 Option A: 1-Click Online Web Installer (Easiest — No Download Needed!)
-
-If you are using **Google Chrome** or **Microsoft Edge**, you don't even need to download files:
-
-👉 **[Open the TimeStation 1-Click Web Installer](https://thomaslr.github.io/MultiBand6-ESP32-AtomicBeacon/)**
-
-1. Plug your ESP32-C3 SuperMini into USB.
-2. Put the board into Download Boot Mode: Hold **`BOOT`** $\rightarrow$ tap **`RST`** $\rightarrow$ release **`BOOT`**.
-3. Click **"Install TimeStation Beacon"**, select your serial port, and wait for the progress bar to finish.
-4. When finished, you can configure your Wi-Fi directly in your browser!
-
----
-
-### Option B: Manual Web Flasher (Espressif esptool-js)
-
-1. **Plug the ESP32-C3 SuperMini into your computer** using your USB-C data cable.
-2. **Put the board into Download Boot Mode:**
-   * Press and hold the **`BOOT`** button (labeled `B`).
-   * Press and release the **`RST`** button (labeled `R`).
-   * Release the **`BOOT`** button.
-   *(The onboard blue LED will turn off; the chip is now waiting for firmware).*
-3. **Open the Web Flasher:**
-   * In Chrome or Edge, go to the official **[Espressif Web Flasher (esptool-js)](https://espressif.github.io/esptool-js/)** *(or [Adafruit WebSerial ESPTool](https://adafruit.github.io/Adafruit_WebSerial_ESPTool/))*.
-4. **Connect:**
-   * Set Baud Rate to **`460800`**.
-   * Click **Connect**.
-   * In the browser popup, select your board (e.g. `USB JTAG/serial debug unit` or `usbmodem...`) and click **Connect**.
-5. **Program:**
-   * In the file list, add a row with:
-     * **Flash Address:** `0x0` (or `0x0000`)
-     * **File:** Select your downloaded `multiband6-beacon-factory.bin`.
-   * Click **Program / Flash**.
-6. **Reboot:**
-   * When the progress bar hits 100%, press the **`RST`** button on your ESP32-C3 SuperMini once.
-
----
-
-### Option C: Flash via Terminal (For CLI Users)
-
-If you have Python or `espflash` installed on your computer:
-
-```bash
-# Using Python esptool:
-pip install esptool
-esptool.py --chip esp32c3 write_flash 0x0 multiband6-beacon-factory.bin
-
-# Or using Rust espflash:
-espflash write-bin 0x0 multiband6-beacon-factory.bin
-```
-
----
-
-## 📶 4. Connect to Wi-Fi (Setup Portal)
+開啟下載的 USB 控制頁，使用其中的實驗性 Factory BIN 燒錄功能，或使用 [Espressif Web Flasher](https://espressif.github.io/esptool-js/)，將 Factory BIN 完整燒錄至 `0x0`。如需手動進入下載模式，按住 BOOT、按下再放開 RST，最後放開 BOOT。燒錄完成後重新啟動。**不可將 OTA BIN 燒到 `0x0`。**
 
 > [!IMPORTANT]
-> **Why Wi-Fi & NTP are Essential:**  
-> The ESP32-C3 requires an active 2.4 GHz Wi-Fi connection to discipline its clock via Network Time Protocol (NTP) servers (`pool.ntp.org`). MultiBand 6 protocols transmit live date and time frames down to the exact second. The beacon must be positioned within range of your home Wi-Fi network so it can synchronize time on boot and before nightly broadcasts.
+> 自動編譯產物屬預發布測試版；整合式瀏覽器燒錄尚未實機驗證，雲端編譯成功不等於實體授時成功。
 
-When first powered on, the beacon creates its own Wi-Fi hotspot:
+### 3. 控制與對時
 
-1. On your smartphone or laptop, open Wi-Fi settings and connect to:
-   $$\mathbf{TimeStation\text{-}Setup\text{-}XXXX}$$
-   *(where `XXXX` is unique to your board).*
-2. A setup portal will open automatically. If it doesn't, browse to:
-   **[http://192.168.4.1](http://192.168.4.1)**
-3. In the setup portal:
-   * Select your home **2.4 GHz Wi-Fi network** from the list and enter the password.
-   * Choose your local **Atomic Time Station**:
-     * **WWVB** — USA & Canada (60 kHz)
-     * **DCF77** — Germany & Central Europe (77.5 kHz)
-     * **MSF** — United Kingdom (60 kHz)
-     * **JJY40 / JJY60** — Japan (Fukushima / Kyushu)
-     * **BPC** — China & East Asia (68.5 kHz)
-     * **Carousel Mode** — Rotates between selected stations automatically!
-   * Click **Save & Connect**.
-4. The ESP32 will reboot and connect to your home Wi-Fi.
+- **USB：** 開啟同版本的 USB 控制頁，連接序列埠，使用主機時間同步裝置。無須加入外部 Wi-Fi；裝置自己的設定熱點仍可能開啟。
+- **Wi-Fi（選用）：** 透過設定熱點設定 2.4 GHz Wi-Fi，使用網頁控制及 NTP 對時。
+- 選擇手錶支援的授時電台與相符城市，開始發射後依手錶說明書啟動手動收訊。極簡接法請讓天線絕緣本體盡量貼近錶殼，避免裸露引腳接觸金屬。
+
+參閱 [手錶相容性指南](CASIO_GUIDE.md) 與 [實測紀錄](../testing/VALIDATION.md)。成功紀錄並不保證所有韌體版本、硬體配置、手錶或距離都能成功。
 
 ---
 
-## 🌐 5. Open the Web Dashboard
+## English
 
-Open any browser on your home network and go to:
+### 1. Prepare the hardware
 
-$$\mathbf{http://timestation.local}$$
+- ESP32-C3 SuperMini, USB-C data cable, and a computer browser with Web Serial support (e.g. Chrome or Edge).
+- For the minimal setup, follow the [breadboard guide](../../pcb/minimal/BREADBOARD.md): GPIO 1 → **220 Ω series resistor** → 3.5 mH drum inductor or hand-wound coil → GND. Do not omit the resistor; verify the board pin labels. GPIO 2 is a boot strapping pin, not the antenna output.
+- For upstream Option A, Option B, and PCB wiring, see the [diagram index](../../pcb/diagrams/README.md). GPIO current and inductive switching transients have not been measured for the minimal direct-drive setup; verify electrical safety before reproducing it.
 
-*(If your router does not support mDNS, check your router's client list for the ESP32's IP address).*
+### 2. Download and flash
 
-You will see the live status dashboard:
-* **Current Atomic Time:** Disciplined by Stratum-1 NTP.
-* **Active Station & Carousel:** Live frequency, modulation bitstream, and countdown.
-* **Nightly Auto-Broadcast:** Pre-configured for nighttime calibration (default 12:55 AM for 80 min) while you sleep.
+From this project's [Hybrid Releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases), select matching assets from the same release:
 
-### 📱 Install as an App (PWA)
-TimeStation includes a full Progressive Web App manifest (`manifest.json`), app icons, and a Network-First Service Worker (`sw.js`):
-* **Via HTTPS Reverse Proxy (e.g. Nginx):** Tap the **📲 Install App** button in the dashboard header, Chrome's URL-bar **Install** icon, or Android Chrome **⋮ → Install app** to install a standalone home-screen WebAPK / Chrome desktop window.
-* **Over Local HTTP (`http://timestation.local`):**
-  * **Desktop Chrome:** Click **⋮ → Cast, save, and share → Install page as app…** (runs in its own Chrome app window), or allow `http://timestation.local` under `chrome://flags/#unsafely-treat-insecure-origin-as-secure` for full Service Worker + native install support.
-  * **Android Chrome:** Tap **⋮ → Add to home screen**, or add `http://timestation.local` (or your device IP) to `chrome://flags/#unsafely-treat-insecure-origin-as-secure` in Chrome on Android for full WebAPK installation.
-  * **iOS Safari:** Tap **Share** $\rightarrow$ **Add to Home Screen**.
+- `stability-factory-en.bin`: full factory flash.
+- `USB-Control-en.html`: English USB controller.
+- `SHA256SUMS-en.txt`: BIN integrity checks.
 
----
+If a release does not contain the locale-specific assets, choose another release that contains the complete matching set. Do not mix releases or language editions. Back up known-working firmware first.
 
-## ⌚ 6. Sync Your Watch!
+Open the downloaded USB controller and use its experimental factory flasher, or use the [Espressif Web Flasher](https://espressif.github.io/esptool-js/) to flash the factory BIN at `0x0`. If manual download mode is needed, hold BOOT, press and release RST, then release BOOT. Reboot after flashing. **Never flash an OTA BIN at `0x0`.**
 
-1. Place your watch near the inductor antenna:
-   * Casio G-Shocks usually have their internal ferrite rod antenna at the **12 o'clock** position (top of the watch face) or **9 o'clock**.
-   * Aim the watch's internal antenna toward the inductor.
-2. In the web dashboard, click **"Broadcast Now"** to start a manual test transmission (or press the hardware button on **GPIO 3**).
-3. Trigger manual sync on your watch:
-   * On most Casios, hold the bottom-right button until you hear a beep and see **`RC!`** or **`READY`** flashing on the display.
-   * Within 2–5 minutes, the watch display will indicate **`GET`** or show the receiving signal level **`L1 / L2 / L3`**.
-   * The watch display will confirm successful reception with a happy beep and updated date/time!
+> [!IMPORTANT]
+> Automated images are development pre-releases. The integrated browser flasher has not been hardware-verified; a successful CI build does not establish physical watch synchronization.
 
-> [!TIP]
-> **Universal Radio Watch Compatibility Notice (Casio, Citizen, Seiko, Timex, etc.):**  
-> While Casio MultiBand 6 watches are used as the primary reference throughout this guide (as that is what I own and am most familiar with), this beacon broadcasts authentic low-frequency time signals compatible with **every radio-controlled watch**—including **Citizen Eco-Drive**, **Seiko Radio Wave**, **Timex**, **Junghans**, and standalone atomic desk/wall clocks.  
-> 
-> If you live in Singapore, Australia, or another region outside official atomic towers, your watch may have radio sync disabled by default! See our complete **[Watch Compatibility & Setup Guide](CASIO_GUIDE.md)** to learn how regional radio-locks work, how to configure compatible Home Cities (`HKG`, `TYO`, etc.), and how to check your brand's specific manual for manual sync procedures.
+### 3. Control and synchronize
+
+- **USB:** Open the matching USB controller, connect to the serial port, and synchronize the device clock to host time. No external Wi-Fi network is required; the device's Setup AP may still be active.
+- **Optional Wi-Fi:** Configure a 2.4 GHz network through the Setup AP for web control and NTP synchronization.
+- Select a supported station and matching watch Home City, start broadcasting, and trigger manual reception according to the watch manual. For the minimal setup, place the insulated antenna body as close to the watch case as possible; keep exposed leads away from metal.
+
+See the [watch compatibility guide](CASIO_GUIDE.md) and [validation records](../testing/VALIDATION.md). Individual successful tests do not guarantee every firmware version, hardware configuration, watch, or range.
 
 ---
 
-## ❓ Troubleshooting
+[專案首頁 / Project home](../../README.md) · [編譯與發布 / Build and release](../development/AUTO_RELEASE.md)
 
-| Issue | Solution |
-| :--- | :--- |
-| **Browser can't find serial port** | Ensure you are using a **data cable**. Many USB-C phone cables only deliver 5V power and have no data lines. |
-| **Flasher times out waiting for packet header** | Manually force boot mode: Hold **`BOOT`**, press and release **`RST`**, then release **`BOOT`**. Try connecting again. |
-| **Board enters boot loop after connecting antenna** | Check your wiring. The antenna carrier must be on **GPIO 1**. If connected to **GPIO 2**, the ESP32 cannot boot. |
-| **Watch flashes `ERR` or won't sync** | 1. Ensure your watch's **Home City** matches your selected station (e.g. `NYC`/`LAX` for WWVB, `BER`/`PAR` for DCF77, `LON` for MSF, `TYO` for JJY, `HKG` for BPC).<br>2. Keep the watch within 0.5–1.0 m of the inductor and away from PC monitors or switching power bricks.<br>3. Verify the beacon has synced with NTP (check `http://timestation.local`). |
-| **How do I update firmware later?** | You never need to plug it into USB again! Go to the **Firmware & OTA** tab on `http://timestation.local` and either click **Update from GitHub** or drag-and-drop the latest `multiband6-beacon.bin`. The Dual-OTA system updates safely over Wi-Fi with automatic crash rollback. |
-
----
-
-*Need advanced schematics, PCB ordering files, or want to compile from Rust source? See the full [README.md](../../README.md).*
+AtomicBeacon-Hybrid is an unofficial experimental derivative of [Robert (Rob) Longbottom's MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon). See [attribution](../../ATTRIBUTION.md) and the [archived upstream README](../archive/UPSTREAM_README.md) for original project information and credit.
