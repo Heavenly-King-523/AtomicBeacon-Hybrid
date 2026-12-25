@@ -84,11 +84,14 @@ jobs:
   publish-release:
     name: Automatically publish development and version pre-releases
     needs: esp32c3
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Download successful build artifacts
         uses: actions/download-artifact@v4
         with:
@@ -122,6 +125,29 @@ jobs:
               --verify-tag \
               --title "AtomicBeacon-Hybrid $tag" \
               --notes "Two independent variants: zh-TW (Traditional Chinese) and en (English). Each includes its own factory BIN, OTA BIN, USB control HTML and SHA256 checksums. Build from commit $GITHUB_SHA. Pre-release until physical hardware verification." \
+              --prerelease
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            version="$(python3 -c 'import tomllib; print(tomllib.load(open("firmware-rust/beacon-firmware/Cargo.toml", "rb"))["package"]["version"])')"
+            tag="v$version"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Version $tag already released; not overwriting existing assets."
+              exit 0
+            fi
+            {
+              printf '## Release notes / 更新內容\n\n'
+              awk '/^## \[/{if (found) exit; found=1; print; next} found {print}' CHANGELOG.md
+              printf '\n## Downloads / 下載\n\n'
+              printf 'Traditional Chinese (zh-TW) and English (en): factory BIN, OTA BIN, USB-Control HTML and SHA256 checksum for each.\n'
+              printf '繁體中文與英文各自提供完整燒錄檔、OTA 更新檔、USB 控制頁及 SHA256 校驗檔。\n\n'
+              printf 'Build commit: %s. Pre-release until physical hardware verification. / 實機驗證前為預發布版本。\n' "$GITHUB_SHA"
+            } > release-notes.md
+            gh release create "$tag" \
+              release-assets/*.bin \
+              release-assets/SHA256SUMS-*.txt \
+              release-assets/USB-Control-*.html \
+              --target "$GITHUB_SHA" \
+              --title "AtomicBeacon-Hybrid $tag" \
+              --notes-file release-notes.md \
               --prerelease
           else
             tag="dev-${GITHUB_SHA:0:12}"
