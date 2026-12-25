@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27-stability.12-hybrid]
+
+- Signed re-release of stability.11; no changes to firmware behavior, broadcast protocols, controls, or hardware design.
+- Update version metadata and document the requirement for verified commits and merges.
+- Preserve all previous release tags and source history.
+- 數位簽章重新發布；保留原版功能與硬體設計，僅更新版本資訊及簽章規則。
+
 ## [0.1.27-stability.11-hybrid]
 
 - Includes the stability.10 single-station fix (explicit station selection; Carousel is opt-in).
