@@ -1,4 +1,4 @@
-# AtomicBeacon-Hybrid
+# ESP32 Multiband 6 Time Signal Transmitter
 
 > **Independent English edition:** GitHub Actions builds English firmware from the same reviewed radio-protocol core. The firmware has a fixed-language Wi-Fi dashboard and Setup AP, and ships with an English USB web controller. Protocol IDs and diagnostic log identifiers remain technical strings. Download files ending in **`-en`**, and do not mix them with Traditional Chinese assets.
 
@@ -9,7 +9,7 @@ ESP32-C3 Multiband 6 time-signal transmitter with **USB control, Wi-Fi control, 
 
 ## English edition downloads
 
-From the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases), download matching files from one build:
+From the [Releases page](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases), download matching files from one build:
 
 - `stability-factory-en.bin`: full factory-flash firmware.
 - `stability-ota-en.bin`: firmware for the supported OTA update path.
@@ -72,15 +72,15 @@ All results are individual functional observations, **not** a statistical reliab
 
 ## Downloading firmware
 
-- [Development pre-releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases): automatic, **not** physical-device certified.
-- [GitHub Actions](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions): build logs and 30-day build artifacts.
+- [Development pre-releases](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases): automatic, **not** physical-device certified.
+- [GitHub Actions](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions): build logs and 30-day build artifacts.
 - [Automatic build / release documentation](../../docs/development/AUTO_RELEASE.md).
 - Factory BIN images are for a full flash; OTA BINs are for the appropriate OTA update path. **Do not flash an OTA image at address 0x0.**
 - Preserve a backup of your known-working ESP32-C3 firmware before replacing it.
 
 ## Development
 
-- [`develop` source branch](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop)
+- [`develop` source branch](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/tree/develop)
 - [`firmware-rust/`](../../firmware-rust): Rust core, protocol encoding, ESP-IDF firmware, USB support.
 - [`data/`](../../data): embedded Wi-Fi control, Setup AP UI, PWA assets.
 - [`USB-Control.html`](../../USB-Control.html): standalone Web Serial configuration and diagnostics.

@@ -1,9 +1,11 @@
-<h1 align="center">AtomicBeacon-Hybrid</h1>
-<p align="center">ESP32-C3 · Multiband 6 · USB & Wi-Fi</p>
+<h1 align="center">ESP32 Multiband 6 Time Signal Transmitter</h1>
+<p align="center">ESP32-C3 六局電波授時發射器 · Radio-controlled watch and clock synchronization · USB & Wi-Fi</p>
+<p align="center">JJY40 · JJY60 · BPC · WWVB · DCF77 · MSF</p>
+<p align="center">Formerly AtomicBeacon-Hybrid / 原專案名稱</p>
 
 <p align="center">
-  <a href="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions"><img alt="Build status" src="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions/workflows/build.yml/badge.svg?branch=develop"></a>
-  <a href="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases"><img alt="Releases" src="https://img.shields.io/github/v/tag/Heavenly-King-523/AtomicBeacon-Hybrid?sort=date&amp;filter=v%2A&amp;label=release"></a>
+  <a href="https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions"><img alt="Build status" src="https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases"><img alt="Releases" src="https://img.shields.io/github/v/tag/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter?sort=date&amp;filter=v%2A&amp;label=release"></a>
 </p>
 
 ## 選擇語言 / Select your language
@@ -12,7 +14,7 @@
 | :--- | :--- |
 | [繁體中文版使用說明](locales/zh-TW/README.md) | [English edition guide](locales/en/README.md) |
 | 繁體中文韌體與 USB 控制頁 | English firmware and USB controller |
-| [韌體下載](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) | [Firmware downloads](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) |
+| [韌體下載](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) | [Firmware downloads](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) |
 
 ## 專案導覽 / Project navigation
 
@@ -27,7 +29,7 @@
 | [enclosure/](enclosure) | 外殼 / Enclosure designs |
 | [tools/](tools) · [scripts/](scripts) | 開發與發布工具 / Development & release tools |
 
-[完整原始碼 / Complete source (main)](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/main) · [開發分支 / Development branch](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop) · [CHANGELOG](CHANGELOG.md) · [Actions](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions)
+[完整原始碼 / Complete source (main)](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/tree/main) · [開發分支 / Development branch](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/tree/develop) · [CHANGELOG](CHANGELOG.md) · [Actions](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions)
 
 > 自動編譯產物為待實機驗證的預發布版本。/ Generated images are development pre-releases pending hardware validation. Both language variants share the same protocol implementation.
 

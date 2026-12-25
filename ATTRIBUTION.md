@@ -2,7 +2,7 @@
 
 **Upstream:** [MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon) by **Robert Longbottom (@thomaslr)**.
 
-AtomicBeacon-Hybrid is a derivative / experimental variant. The ESP32-C3 firmware, original web UI, supported time-signal protocols, and original hardware design are derived from the upstream project. The hybrid variant experiments with USB Serial/JTAG device management, browser Web Serial control, shared logs, offline time synchronization, and optional WWVB modulation.
+ESP32 Multiband 6 Time Signal Transmitter (formerly AtomicBeacon-Hybrid) is a derivative / experimental variant. The ESP32-C3 firmware, original web UI, supported time-signal protocols, and original hardware design are derived from the upstream project. The hybrid variant experiments with USB Serial/JTAG device management, browser Web Serial control, shared logs, offline time synchronization, and optional WWVB modulation.
 
 Software sources remain subject to the upstream **GNU GPL v3** licensing; applicable hardware design files remain subject to **CERN-OHL-S v2** as stated by the upstream project's `LICENSE` and `LICENSES/` files.
 

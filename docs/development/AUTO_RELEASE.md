@@ -30,7 +30,7 @@ When you push updated firmware sources, build settings, or this workflow to **de
 
 **There is no need to manually create a tag for regular development builds.** Every qualifying successful push to `develop` creates its own reproducible pre-release.
 
-Check your downloads on the [Releases page](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) (the Releases page may show a **Pre-releases** category). The compile and publish jobs are separately visible in [Actions](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions).
+Check your downloads on the [Releases page](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) (the Releases page may show a **Pre-releases** category). The compile and publish jobs are separately visible in [Actions](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions).
 
 An unchanged `develop` branch does not trigger new builds: a relevant new commit is needed. If the build fails, no new Release is published.
 

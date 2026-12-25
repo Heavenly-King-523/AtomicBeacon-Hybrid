@@ -17,7 +17,7 @@ The script **checks that the archive reports v0.1.26-stability.8-hybrid**, verif
 Run in PowerShell:
 
 ```powershell
-$scriptUrl = 'https://raw.githubusercontent.com/Heavenly-King-523/AtomicBeacon-Hybrid/develop/tools/Import-v8.ps1'
+$scriptUrl = 'https://raw.githubusercontent.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/develop/tools/Import-v8.ps1'
 $scriptPath = Join-Path $env:TEMP 'Import-v8.ps1'
 Invoke-WebRequest -Uri $scriptUrl -OutFile $scriptPath
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scriptPath
@@ -35,6 +35,6 @@ If the ZIP is stored elsewhere, supply `-SourceZip "E:\custom\source-hybrid-v8.z
 
 ## After import
 
-The GitHub workflow `.github/workflows/build.yml` runs core Rust tests and ESP32-C3 firmware builds on a push that touches `firmware-rust/**`. Check the [Actions tab](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions) for status. Do not treat a build artifact as hardware-validated without testing on an ESP32-C3.
+The GitHub workflow `.github/workflows/build.yml` runs core Rust tests and ESP32-C3 firmware builds on a push that touches `firmware-rust/**`. Check the [Actions tab](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions) for status. Do not treat a build artifact as hardware-validated without testing on an ESP32-C3.
 
 Do not merge `develop` into `main` until the source import, licenses, reproducible build, and required hardware behavior are reviewed.

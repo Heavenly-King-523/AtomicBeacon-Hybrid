@@ -1,4 +1,4 @@
-# AtomicBeacon-Hybrid｜ESP32-C3 六局電波授時發射器
+# ESP32 Multiband 6 Time Signal Transmitter｜六局電波授時發射器
 
 > **獨立繁體中文版：** GitHub Actions 會從同一份已審查的授時核心編譯繁體中文專用韌體，內建繁體中文 Wi-Fi 與初始設定頁面；另提供繁體中文 USB 控制頁。程式日誌、協定識別碼與技術參數保留必要的原文。請下載檔名包含 **`zh-TW`** 的檔案，不要與英文版混用。
 
@@ -9,7 +9,7 @@
 
 ## 繁體中文版下載檔案
 
-在 [韌體發布頁](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) 選擇同一次版本的下列檔案：
+在 [韌體發布頁](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) 選擇同一次版本的下列檔案：
 
 - `stability-factory-zh-TW.bin`：首次完整燒錄用韌體。
 - `stability-ota-zh-TW.bin`：符合更新條件時的 OTA 韌體。
@@ -72,15 +72,15 @@
 
 ## 下載與使用
 
-- [Releases 測試版下載](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases)：自動發布，但未經每版實機驗證。
-- [GitHub Actions 編譯紀錄](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions)：可查看成功與失敗、下載暫存產物。
+- [Releases 測試版下載](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases)：自動發布，但未經每版實機驗證。
+- [GitHub Actions 編譯紀錄](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/actions)：可查看成功與失敗、下載暫存產物。
 - [自動編譯與發布說明](../../docs/development/AUTO_RELEASE.md)。
 - Factory BIN 用於首次完整燒錄；OTA BIN 僅適用對應的 OTA 更新流程。**請勿將 OTA BIN 燒錄到 0x0。**
 - 更換韌體前，請保留已知可以成功對時的備份。
 
 ## 專案結構
 
-- [`develop` 開發分支](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop)
+- [`develop` 開發分支](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/tree/develop)
 - [`firmware-rust/`](../../firmware-rust)：Rust 協定編碼、ESP-IDF 韌體、USB 控制。
 - [`data/`](../../data)：內嵌 Wi-Fi 控制頁、Setup AP、PWA 資源。
 - [`USB-Control.html`](../../USB-Control.html)：獨立的 Web Serial USB 有線控制頁。

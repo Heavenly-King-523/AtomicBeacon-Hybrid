@@ -13,7 +13,7 @@ param(
   [switch]$SkipPush
 )
 $ErrorActionPreference = 'Stop'
-$repoUrl = 'https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid.git'
+$repoUrl = 'https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter.git'
 function RunGit {
   & git @args
   if ($LASTEXITCODE -ne 0) { throw "git command failed: $($args -join ' ')" }
@@ -100,7 +100,7 @@ try {
     Write-Host 'Local commit ready. Skipped push as requested.' -ForegroundColor Yellow
   } else {
     RunGit push origin develop
-    Write-Host 'Done: https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/tree/develop' -ForegroundColor Green
+    Write-Host 'Done: https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/tree/develop' -ForegroundColor Green
   }
 } finally {
   Pop-Location
