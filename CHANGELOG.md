@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.27-stability.11-hybrid]
+
+- Includes the stability.10 single-station fix (explicit station selection; Carousel is opt-in).
+- Simplify USB and Wi-Fi broadcast controls into three mutually exclusive modes: Single station, Carousel, Daily schedules. Keep stop control readily available.
+- Move manual native/custom GMT and WWVB weak-carrier settings into an advanced disclosure; make daily slots collapsible and hide custom GMT input unless selected.
+- Remove the duplicate manual schedule selector. Launch a configured schedule directly from its card, without affecting future daily runs.
+- USB saves only the relevant settings for each action instead of rewriting unrelated hidden schedule fields. Show total Carousel duration.
+- Refresh PWA cache version; preserve independent zh-TW/en builds and hardware designs.
+- 修正單站發射並精簡介面：單站、循環、每日排程分區；進階功能收合，排程可直接立即發射。
+
 ## [0.1.27-stability.10-hybrid]
 
 - Fix single-station broadcast selection: transmit the requested station explicitly across USB and Wi-Fi, with Carousel enabled only by an explicit action.
