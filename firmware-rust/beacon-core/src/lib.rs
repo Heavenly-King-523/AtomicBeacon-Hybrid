@@ -146,6 +146,9 @@ mod tests {
             (3, TimeStation::Dcf77),
             (4, TimeStation::Jjy40),
             (5, TimeStation::Jjy60),
+            (6, TimeStation::Bsf),
+            (7, TimeStation::Hbg),
+            (8, TimeStation::Jg2as),
         ];
 
         for (code, st) in expected {
@@ -158,10 +161,10 @@ mod tests {
 
         // Out-of-range station index should be ignored
         cfg.apply_patch(ConfigPatch {
-            station: Some(6),
+            station: Some(255),
             ..Default::default()
         });
-        assert_eq!(cfg.primary().station, TimeStation::Jjy60);
+        assert_eq!(cfg.primary().station, TimeStation::Jg2as);
 
         // Multi-schedule patch updates slots and enforces unique non-zero IDs
         cfg.apply_patch(ConfigPatch {
@@ -338,3 +341,4 @@ mod tests {
     }
 
 }
+
