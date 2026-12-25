@@ -15,7 +15,11 @@ const STATIONS = [
   { code: "JJY60", name: "JJY60 (Japan 60.0 kHz)", freq: 60000, tzOffset: 32400 },
   { code: "BSF", name: "BSF (Taiwan draft 77.5 kHz)", freq: 77500, tzOffset: 28800 },
   { code: "HBG", name: "HBG (Swiss historical 75 kHz)", freq: 75000, tzOffset: 3600 },
-  { code: "JG2AS", name: "JG2AS (Japan format A 40 kHz)", freq: 40000, tzOffset: 32400 }
+  { code: "JG2AS", name: "JG2AS (Japan format A 40 kHz)", freq: 40000, tzOffset: 32400 },
+  { code: "OMA", name: "OMA (experimental PM 50 kHz)", freq: 50000, tzOffset: 3600 },
+  { code: "RBU", name: "RBU (experimental PM 66.667 kHz)", freq: 66667, tzOffset: 10800 },
+  { code: "RTZ", name: "RTZ (experimental PM 50 kHz)", freq: 50000, tzOffset: 10800 },
+  { code: "ALS162", name: "ALS162 (experimental basic PM 162 kHz)", freq: 162000, tzOffset: 3600 }
 ];
 
 function stationIdxFromConfig(station) {
@@ -23,7 +27,7 @@ function stationIdxFromConfig(station) {
     return (station >= 0 && station < STATIONS.length) ? station : 0;
   }
   if (typeof station === 'string') {
-    const map = { bpc: 0, wwvb: 1, msf: 2, dcf77: 3, jjy40: 4, jjy60: 5, bsf: 6, hbg: 7, jg2as: 8 };
+    const map = { bpc: 0, wwvb: 1, msf: 2, dcf77: 3, jjy40: 4, jjy60: 5, bsf: 6, hbg: 7, jg2as: 8, oma: 9, rbu: 10, rtz: 11, als162: 12 };
     const idx = map[station.toLowerCase()];
     return idx !== undefined ? idx : 0;
   }
@@ -42,7 +46,7 @@ let broadcastAlertTimer = null;
 let activeBroadcastSavePromise = null;
 let broadcastSaveQueued = false;
 let broadcastDirty = false;
-const carouselIds = ["car_bpc","car_wwvb","car_msf","car_dcf77","car_jjy40","car_jjy60","car_bsf","car_hbg","car_jg2as"];
+const carouselIds = ["car_bpc","car_wwvb","car_msf","car_dcf77","car_jjy40","car_jjy60","car_bsf","car_hbg","car_jg2as","car_oma","car_rbu","car_rtz","car_als162"];
 const tr = (en,zh) => window.HybridLanguage?.get() === "zh-TW" ? zh : en;
 let userOffsetHours = 0;
 let activeStationIdx = 0;
@@ -98,7 +102,8 @@ function getBrowserUtcOffsetMin() {
 
 function slotEffectiveUtcOffsetMin(slot) {
   if (slot.time_mode === 'custom_gmt') {
-    return Number(slot.gmt_offset_min) || 0;
+    const offset = Number(slot.gmt_offset_min) || 0;
+    return [10, 11].includes(Number(slot.station)) ? Math.trunc(offset / 60) * 60 : offset;
   }
   const st = STATIONS[slot.station] || STATIONS[0];
   return Math.round(st.tzOffset / 60);
