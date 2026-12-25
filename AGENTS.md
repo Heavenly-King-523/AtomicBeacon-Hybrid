@@ -38,3 +38,9 @@
 - **Pre-Broadcast Fresh Sync**: Always trigger an immediate NTP sync 2 minutes prior to any scheduled broadcast (e.g. at `01:53` for an `01:55` broadcast window) so the ESP32 RTC drift is eliminated and the clock is disciplined to sub-second precision before the RF carrier starts.
 - **Silent Transmit Window**: Never poll or step NTP during active RF broadcast to eliminate phase jumps and prevent 2.4 GHz supply ripple on the 3.3V rail.
 - **Station-Locked Local Time (Option B)**: Local time and nightly schedules always track the active time signal station's native timezone offset (`station.native_utc_offset_sec() + user_offset_hours`), ensuring watches configured for that station's region receive the signal during their expected nighttime auto-receive window.
+
+## 6. Signed Commits and Releases (PERMANENT RULE)
+- All new commits and merge commits must have a cryptographic signature verified by GitHub (Verified).
+- Verify the release target commit before publishing; do not publish from an unsigned commit.
+- Preserve existing published tags and history. Never rewrite old commits solely to add signatures.
+- If verified signing is unavailable, stop and request assistance rather than submitting unsigned changes.
