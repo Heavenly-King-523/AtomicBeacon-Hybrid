@@ -3,7 +3,7 @@
 
 <p align="center">
   <a href="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions"><img alt="Build status" src="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/actions/workflows/build.yml/badge.svg?branch=develop"></a>
-  <a href="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/Heavenly-King-523/AtomicBeacon-Hybrid?include_prereleases"></a>
+  <a href="https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases"><img alt="Releases" src="https://img.shields.io/github/v/tag/Heavenly-King-523/AtomicBeacon-Hybrid?sort=date&amp;filter=v%2A&amp;label=release"></a>
 </p>
 
 ## 選擇語言 / Select your language
