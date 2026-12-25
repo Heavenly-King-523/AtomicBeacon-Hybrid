@@ -1,9 +1,9 @@
-# ⚡ AtomicBeacon-Hybrid 快速入門 / Quick Start
+# ESP32 Multiband 6 Time Signal Transmitter 快速入門 / Quick Start
 
 | 繁體中文 | English |
 | :--- | :--- |
 | [繁體中文版完整使用說明](../../locales/zh-TW/README.md) | [English edition guide](../../locales/en/README.md) |
-| [繁體中文韌體及 USB 控制頁](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) | [English firmware and USB controller](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) |
+| [繁體中文韌體及 USB 控制頁](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) | [English firmware and USB controller](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) |
 
 ## 繁體中文
 
@@ -15,7 +15,7 @@
 
 ### 2. 下載與燒錄
 
-在本專案的 [Hybrid Releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases) 選擇同一發布版本中的：
+在本專案的 [Hybrid Releases](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases) 選擇同一發布版本中的：
 
 - `stability-factory-zh-TW.bin`：首次完整燒錄。
 - `USB-Control-zh-TW.html`：繁體中文 USB 控制頁。
@@ -48,7 +48,7 @@
 
 ### 2. Download and flash
 
-From this project's [Hybrid Releases](https://github.com/Heavenly-King-523/AtomicBeacon-Hybrid/releases), select matching assets from the same release:
+From this project's [Hybrid Releases](https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases), select matching assets from the same release:
 
 - `stability-factory-en.bin`: full factory flash.
 - `USB-Control-en.html`: English USB controller.
