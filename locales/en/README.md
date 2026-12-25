@@ -98,3 +98,8 @@ See [ATTRIBUTION.md](../../ATTRIBUTION.md), [upstream README](../../docs/archive
 ## Known limitations
 
 Browser-based factory BIN flashing has not been verified on a physical board. Cloud-built images require device tests, and RF frequencies/field strengths have not been measured with laboratory instruments. Exercise caution around regional long-wave radio regulations and avoid high-power or long-range transmissions.
+
+
+## Multi-slot schedules (v0.1.27)
+
+Configure up to six independent daily slots using native standard time or a fixed GMT offset in 15-minute steps. Native signal frames include station DST rules; custom mode disables DST. Slot 1 is primary. A running broadcast never gets interrupted; overlapping slots are skipped. Both USB and Wi-Fi support manual Carousel and WWVB 8-bit mode. Stop transmitting before saving changes.

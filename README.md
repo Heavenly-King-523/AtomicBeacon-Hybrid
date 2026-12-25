@@ -31,6 +31,12 @@
 
 > 自動編譯產物為待實機驗證的預發布版本。/ Generated images are development pre-releases pending hardware validation. Both language variants share the same protocol implementation.
 
+## 上游整合 / Upstream integration
+
+Hybrid 0.1.27-stability.9-hybrid integrates upstream v0.1.27: up to six daily schedules, native time or fixed GMT/UTC offset (15-minute steps), protocol DST handling, overlap detection and legacy config migration. Manual Carousel and WWVB 8-bit remain available over both USB and Wi-Fi.
+
+整合原作者 v0.1.27：最多六組獨立排程、原生時間或每 15 分鐘一格的自訂 GMT、授時協定夏令時間處理、重疊提醒及舊設定遷移。保留 USB 離線控制、WWVB 8-bit 弱載波、手動循環發射。每日排程以原生標準時差或自訂固定時差計算；原生模式訊號仍遵循電波站的夏令時間規則。自訂時間可能改變手錶的世界時間；重疊的排程當天跳過。PCB、接線和硬體維持原設計。
+
 ## 快速入口 / Quick links
 
 - [所有接線圖 / Wiring & assembly diagrams](pcb/diagrams/README.md)

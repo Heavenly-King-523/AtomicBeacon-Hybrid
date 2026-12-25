@@ -8,7 +8,8 @@ use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use beacon_core::config::{AppConfig, ConfigPatch};
+use beacon_core::config::{AppConfig, ConfigPatch, TransmitRequest};
+use beacon_core::protocols::TimeMode;
 use embedded_svc::http::server::Request;
 use embedded_svc::http::{Headers, Method};
 use embedded_svc::io::{Read, Write};
@@ -143,9 +144,14 @@ pub fn trigger_ota_check_background(app_state: Arc<Mutex<AppState>>) {
 struct StatusResponse {
     transmitting: bool,
     trigger_source: String,
+    active_slot_id: u8,
+    active_slot_name: String,
     active_station: u8,
     station_name: &'static str,
     carrier_freq: u32,
+    time_mode: TimeMode,
+    gmt_offset_min: i32,
+    effective_utc_offset_sec: i32,
     offset_hours: i32,
     epoch_sec: u64,
     uptime_sec: u32,
@@ -215,8 +221,31 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
         let app = s_status.lock().unwrap();
         let c_state = &app.carrier.state;
         let is_tx = c_state.is_transmitting.load(Ordering::Relaxed);
-        let station = *c_state.active_station.lock().unwrap();
-        let freq = c_state.carrier_freq_hz.load(Ordering::Relaxed);
+        let (slot_id, slot_name, station, freq, time_mode, gmt_offset_min) = if is_tx {
+            (
+                c_state.active_slot_id.load(Ordering::Relaxed),
+                c_state.active_slot_name.lock().unwrap().clone(),
+                *c_state.active_station.lock().unwrap(),
+                c_state.carrier_freq_hz.load(Ordering::Relaxed),
+                *c_state.active_time_mode.lock().unwrap(),
+                *c_state.active_gmt_offset_min.lock().unwrap(),
+            )
+        } else {
+            let primary = app.config.primary();
+            (
+                primary.id,
+                primary.name.clone(),
+                primary.station,
+                primary.station.carrier_freq_hz(),
+                primary.time_mode,
+                primary.gmt_offset_min,
+            )
+        };
+        let effective_utc_offset_sec = match time_mode {
+            TimeMode::Native => station.native_utc_offset_sec(),
+            TimeMode::CustomGmt => gmt_offset_min * 60,
+        };
+        let offset_hours = (effective_utc_offset_sec - station.native_utc_offset_sec()) / 3600;
         let now_sec = unsafe { esp_idf_svc::sys::time(core::ptr::null_mut()) as u32 };
         let uptime_sec = unsafe { (esp_idf_svc::sys::esp_timer_get_time() / 1_000_000) as u32 };
 
@@ -245,10 +274,15 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
         let resp = StatusResponse {
             transmitting: is_tx,
             trigger_source,
+            active_slot_id: slot_id,
+            active_slot_name: slot_name,
             active_station: station as u8,
             station_name: station.station_name(),
             carrier_freq: freq,
-            offset_hours: *c_state.user_offset_hours.lock().unwrap(),
+            time_mode,
+            gmt_offset_min,
+            effective_utc_offset_sec,
+            offset_hours,
             epoch_sec: now_sec as u64,
             uptime_sec,
             ntp_synced: now_sec > 1_700_000_000,
@@ -284,7 +318,7 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
     let s_patch = Arc::clone(&state);
     server.fn_handler("/api/config", Method::Post, move |mut req| {
         let len = req.content_len().unwrap_or(0) as usize;
-        if len == 0 || len > 4096 { return send_json(req, 400, r#"{"error":"Invalid config length"}"#); }
+        if len == 0 || len > 8192 { return send_json(req, 400, r#"{"error":"Invalid config length"}"#); }
         let mut buf = vec![0u8; len];
         if req.read_exact(&mut buf).is_err() { return send_json(req, 400, r#"{"error":"Incomplete config"}"#); }
 
@@ -296,9 +330,12 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
                 let mut cfg = app.config.clone();
                 cfg.apply_patch(patch);
                 cfg.wifi.modem_sleep = false;
-                if app.storage.save_config(&cfg).is_err() { return send_json(req, 500, r#"{"error":"NVS save failed"}"#); }
-                app.config = cfg;
-                apply_wifi_radio_config(&app.config.wifi);
+                if cfg != app.config {
+                    if app.storage.save_config(&cfg).is_err() { return send_json(req, 500, r#"{"error":"NVS save failed"}"#); }
+                    let wifi_changed = cfg.wifi != app.config.wifi;
+                    app.config = cfg;
+                    if wifi_changed { apply_wifi_radio_config(&app.config.wifi); }
+                }
 
                 if app.config.system.ntp_server != old_ntp {
                     if let Some(ref sntp) = app.sntp {
@@ -326,17 +363,35 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
 
     // 6. POST /api/transmit
     let s_tx = Arc::clone(&state);
-    server.fn_handler("/api/transmit", Method::Post, move |req| {
+    server.fn_handler("/api/transmit", Method::Post, move |mut req| {
+        let len = req.content_len().unwrap_or(0) as usize;
+        if len > 2048 { return send_json(req, 400, r#"{"error":"Transmit payload too large"}"#); }
+        let tx_req = if len == 0 { None } else {
+            let mut buf = vec![0u8; len];
+            if req.read_exact(&mut buf).is_err() { return send_json(req, 400, r#"{"error":"Incomplete request"}"#); }
+            match serde_json::from_slice::<TransmitRequest>(&buf) {
+                Ok(v) => Some(v), Err(_) => return send_json(req, 400, r#"{"error":"Invalid transmit request"}"#),
+            }
+        };
         let app = s_tx.lock().unwrap();
+        if app.carrier.state.is_transmitting.load(Ordering::Relaxed) || crate::ota::is_ota_in_progress() {
+            return send_json(req, 409, r#"{"error":"Broadcast or OTA active"}"#);
+        }
         if let Some(ref sntp) = app.sntp {
             if !sntp.is_synced() {
                 info!("[API] RTC not yet synchronized prior to broadcast; attempting 3s NTP sync...");
                 let _ = sntp.sync(std::time::Duration::from_secs(3));
             }
         }
-        let mut cur_cfg = app.config.clone();
-        cur_cfg.carousel_enabled = false;
-        app.carrier.start(&cur_cfg, Some(15 * 60), "web");
+        if unsafe { esp_idf_svc::sys::time(core::ptr::null_mut()) } < 1700000000 {
+            return send_json(req, 409, r#"{"error":"Set clock first"}"#);
+        }
+        if let Some(id) = tx_req.as_ref().and_then(|r| r.slot_id) {
+            if app.config.find_slot(id).is_none() { return send_json(req, 400, r#"{"error":"Unknown slot"}"#); }
+        }
+        let slot = app.config.slot_for_manual_broadcast(tx_req.as_ref());
+        let carousel = tx_req.as_ref().and_then(|r| r.carousel).unwrap_or(app.config.carousel_enabled);
+        app.carrier.start_slot(&app.config, &slot, if carousel { None } else { Some(15 * 60) }, "web", carousel);
         send_json(req, 200, r#"{"status":"transmitting"}"#)
     })?;
 
