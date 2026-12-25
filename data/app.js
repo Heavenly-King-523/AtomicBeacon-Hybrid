@@ -12,7 +12,10 @@ const STATIONS = [
   { code: "MSF", name: "MSF (UK 60.0 kHz)", freq: 60000, tzOffset: 0 },
   { code: "DCF77", name: "DCF77 (Germany 77.5 kHz)", freq: 77500, tzOffset: 3600 },
   { code: "JJY40", name: "JJY40 (Japan 40.0 kHz)", freq: 40000, tzOffset: 32400 },
-  { code: "JJY60", name: "JJY60 (Japan 60.0 kHz)", freq: 60000, tzOffset: 32400 }
+  { code: "JJY60", name: "JJY60 (Japan 60.0 kHz)", freq: 60000, tzOffset: 32400 },
+  { code: "BSF", name: "BSF (Taiwan draft 77.5 kHz)", freq: 77500, tzOffset: 28800 },
+  { code: "HBG", name: "HBG (Swiss historical 75 kHz)", freq: 75000, tzOffset: 3600 },
+  { code: "JG2AS", name: "JG2AS (Japan format A 40 kHz)", freq: 40000, tzOffset: 32400 }
 ];
 
 function stationIdxFromConfig(station) {
@@ -20,7 +23,7 @@ function stationIdxFromConfig(station) {
     return (station >= 0 && station < STATIONS.length) ? station : 0;
   }
   if (typeof station === 'string') {
-    const map = { bpc: 0, wwvb: 1, msf: 2, dcf77: 3, jjy40: 4, jjy60: 5 };
+    const map = { bpc: 0, wwvb: 1, msf: 2, dcf77: 3, jjy40: 4, jjy60: 5, bsf: 6, hbg: 7, jg2as: 8 };
     const idx = map[station.toLowerCase()];
     return idx !== undefined ? idx : 0;
   }
@@ -39,7 +42,7 @@ let broadcastAlertTimer = null;
 let activeBroadcastSavePromise = null;
 let broadcastSaveQueued = false;
 let broadcastDirty = false;
-const carouselIds = ["car_bpc","car_wwvb","car_msf","car_dcf77","car_jjy40","car_jjy60"];
+const carouselIds = ["car_bpc","car_wwvb","car_msf","car_dcf77","car_jjy40","car_jjy60","car_bsf","car_hbg","car_jg2as"];
 const tr = (en,zh) => window.HybridLanguage?.get() === "zh-TW" ? zh : en;
 let userOffsetHours = 0;
 let activeStationIdx = 0;
@@ -1786,3 +1789,4 @@ if (document.readyState === 'loading') {
   initDashboard();
 }
 window.addEventListener('load', initDashboard);
+
