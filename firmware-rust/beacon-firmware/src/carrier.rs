@@ -187,7 +187,7 @@ impl CarrierManager {
         CarrierManager { state }
     }
 
-    pub fn build_station_list(mask: u8, fallback: TimeStation) -> Vec<TimeStation> {
+    pub fn build_station_list(mask: u16, fallback: TimeStation) -> Vec<TimeStation> {
         let mut list = Vec::new();
         for (i, &st) in ALL_STATIONS.iter().enumerate() {
             if (mask & (1 << i)) != 0 {
@@ -318,3 +318,4 @@ impl CarrierManager {
         info!("[Carrier] Broadcast stopped. Carrier OFF.");
     }
 }
+
