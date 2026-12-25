@@ -8,6 +8,10 @@
   <a href="https://github.com/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter/releases"><img alt="Releases" src="https://img.shields.io/github/v/tag/Heavenly-King-523/ESP32-Multiband6-Time-Signal-Transmitter?sort=date&amp;filter=v%2A&amp;label=release"></a>
 </p>
 
+## 擴充授時協定 / Extended time codes
+
+BSF (Taiwan draft), HBG (historical), JG2AS (format A only) are experimental, with hardware validation pending. 新增協定尚未實機驗證；詳見 [協定規格與限制 / Profiles and limitations](docs/EXTENDED_PROTOCOLS.md)。
+
 ## 選擇語言 / Select your language
 
 | 繁體中文 | English |
@@ -50,3 +54,4 @@ Hybrid 0.1.27-stability.9-hybrid integrates upstream v0.1.27: up to six daily sc
 ## Attribution / 原始專案
 
 Unofficial derivative of [MultiBand6-ESP32-AtomicBeacon](https://github.com/thomaslr/MultiBand6-ESP32-AtomicBeacon) by Robert (Rob) Longbottom. Original copyright and applicable GPL-3.0 software and CERN-OHL-S-v2 hardware licenses remain in effect. See [attribution](ATTRIBUTION.md) and [licenses](LICENSES).
+
