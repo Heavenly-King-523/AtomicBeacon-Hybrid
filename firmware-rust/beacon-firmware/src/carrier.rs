@@ -4,12 +4,12 @@
 
 //! RF Carrier Generation & 50ms Pulse Modulator for GPIO 1.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use beacon_core::config::AppConfig;
+use beacon_core::config::{AppConfig, BroadcastSlot};
 use beacon_core::protocols::{
-    generate_frame, get_tick_level, TimeStation, ALL_STATIONS, TIMEPROTO_MAX_LEVEL_BYTES,
+    generate_frame_for_mode, get_tick_level, TimeMode, TimeStation, ALL_STATIONS, TIMEPROTO_MAX_LEVEL_BYTES,
     TOTAL_FRAME_TICKS,
 };
 use esp_idf_svc::sys::{
@@ -29,7 +29,10 @@ pub struct CarrierState {
     pub current_tick_idx: AtomicUsize,
     pub transmit_start_sec: AtomicU32,
     pub transmit_duration_sec: AtomicU32,
-    pub user_offset_hours: Mutex<i32>,
+    pub active_slot_id: AtomicU8,
+    pub active_slot_name: Mutex<String>,
+    pub active_time_mode: Mutex<TimeMode>,
+    pub active_gmt_offset_min: Mutex<i32>,
     pub trigger_source: Mutex<String>,
 
     // Carousel state
@@ -79,9 +82,10 @@ unsafe extern "C" fn on_tick_timer_callback(_arg: *mut core::ffi::c_void) {
 
             // Regenerate frame for upcoming minute epoch (robust against +/- 1s boundary jitter)
             let station = *state.active_station.lock().unwrap();
-            let offset_hours = *state.user_offset_hours.lock().unwrap();
+            let mode = *state.active_time_mode.lock().unwrap();
+            let offset = *state.active_gmt_offset_min.lock().unwrap();
             let frame_minute_sec = ((now_sec + 1) - ((now_sec + 1) % 60)) as u64;
-            let (new_frame, _) = generate_frame(station, frame_minute_sec, offset_hours * 3600, 0);
+            let (new_frame, _) = generate_frame_for_mode(station, frame_minute_sec, mode, offset, 0);
 
             *state.tick_buffer.lock().unwrap() = new_frame;
             idx = 0;
@@ -148,16 +152,19 @@ impl CarrierManager {
     pub fn new(config: &AppConfig) -> Self {
         let state = Arc::new(CarrierState {
             is_transmitting: AtomicBool::new(false),
-            active_station: Mutex::new(config.station),
-            carrier_freq_hz: AtomicU32::new(config.station.carrier_freq_hz()),
+            active_station: Mutex::new(config.primary().station),
+            carrier_freq_hz: AtomicU32::new(config.primary().station.carrier_freq_hz()),
             tick_buffer: Mutex::new([0u8; TIMEPROTO_MAX_LEVEL_BYTES]),
             current_tick_idx: AtomicUsize::new(0),
             transmit_start_sec: AtomicU32::new(0),
             transmit_duration_sec: AtomicU32::new(0),
-            user_offset_hours: Mutex::new(config.offset_hours),
+            active_slot_id: AtomicU8::new(config.primary().id),
+            active_slot_name: Mutex::new(config.primary().name.clone()),
+            active_time_mode: Mutex::new(config.primary().time_mode),
+            active_gmt_offset_min: Mutex::new(config.primary().gmt_offset_min),
             trigger_source: Mutex::new("standby".to_string()),
-            carousel_enabled: AtomicBool::new(config.carousel_enabled),
-            carousel_stations: Mutex::new(Self::build_station_list(config.carousel_mask, config.station)),
+            carousel_enabled: AtomicBool::new(false),
+            carousel_stations: Mutex::new(Self::build_station_list(config.carousel_mask, config.primary().station)),
             carousel_stage_idx: AtomicUsize::new(0),
             stage_start_sec: AtomicU32::new(0),
             stage_duration_sec: AtomicU32::new(config.carousel_duration_min * 60),
@@ -165,7 +172,7 @@ impl CarrierManager {
 
         unsafe {
             GLOBAL_STATE = Some(Arc::clone(&state));
-            setup_ledc_pwm(config.station);
+            setup_ledc_pwm(config.primary().station);
 
             let timer_args = esp_timer_create_args_t {
                 callback: Some(on_tick_timer_callback),
@@ -193,7 +200,7 @@ impl CarrierManager {
         list
     }
 
-    pub fn start(&self, config: &AppConfig, duration_sec: Option<u32>, source: &str) {
+    pub fn start_slot(&self, config: &AppConfig, slot: &BroadcastSlot, duration_sec: Option<u32>, source: &str, carousel: bool) {
         if self.state.is_transmitting.load(Ordering::Relaxed) {
             return;
         }
@@ -206,10 +213,10 @@ impl CarrierManager {
         }
 
         let now_sec = unsafe { esp_idf_svc::sys::time(core::ptr::null_mut()) as u32 };
-        let is_carousel = config.carousel_enabled;
+        let is_carousel = carousel;
 
         let (first_station, total_duration, stage_dur) = if is_carousel {
-            let stations = Self::build_station_list(config.carousel_mask, config.station);
+            let stations = Self::build_station_list(config.carousel_mask, slot.station);
             let s_dur = config.carousel_duration_min * 60;
             let tot_dur = duration_sec.unwrap_or(stations.len() as u32 * s_dur);
             let first = stations[0];
@@ -220,16 +227,19 @@ impl CarrierManager {
             self.state.carousel_enabled.store(true, Ordering::Relaxed);
             (first, tot_dur, s_dur)
         } else {
-            let tot_dur = duration_sec.unwrap_or(config.broadcast_duration_min * 60);
+            let tot_dur = duration_sec.unwrap_or(slot.broadcast_duration_min * 60);
             self.state.carousel_enabled.store(false, Ordering::Relaxed);
             self.state.carousel_stage_idx.store(0, Ordering::Relaxed);
             self.state.stage_start_sec.store(now_sec, Ordering::Relaxed);
             self.state.stage_duration_sec.store(tot_dur, Ordering::Relaxed);
-            (config.station, tot_dur, tot_dur)
+            (slot.station, tot_dur, tot_dur)
         };
 
         *self.state.active_station.lock().unwrap() = first_station;
-        *self.state.user_offset_hours.lock().unwrap() = config.offset_hours;
+        self.state.active_slot_id.store(slot.id, Ordering::Relaxed);
+        *self.state.active_slot_name.lock().unwrap() = slot.name.clone();
+        *self.state.active_time_mode.lock().unwrap() = slot.time_mode;
+        *self.state.active_gmt_offset_min.lock().unwrap() = slot.gmt_offset_min;
         let freq = first_station.carrier_freq_hz();
         self.state.carrier_freq_hz.store(freq, Ordering::Relaxed);
         WEAK_WWVB.store(config.wwvb_weak_carrier, Ordering::Relaxed);
@@ -257,7 +267,7 @@ impl CarrierManager {
 
         // Base the initial frame on the start of the current minute
         let minute_start_sec = (clk_sec - (clk_sec % 60)) as u64;
-        let (frame, _) = generate_frame(first_station, minute_start_sec, config.offset_hours * 3600, 0);
+        let (frame, _) = generate_frame_for_mode(first_station, minute_start_sec, slot.time_mode, slot.gmt_offset_min, 0);
         let initial_tick_val = get_tick_level(&frame, now_tick_idx);
         *self.state.tick_buffer.lock().unwrap() = frame;
         self.state.transmit_start_sec.store(clk_sec, Ordering::Relaxed);
@@ -288,6 +298,7 @@ impl CarrierManager {
             return;
         }
         self.state.is_transmitting.store(false, Ordering::SeqCst);
+        self.state.carousel_enabled.store(false, Ordering::Relaxed);
         *self.state.trigger_source.lock().unwrap() = "standby".to_string();
 
         unsafe {

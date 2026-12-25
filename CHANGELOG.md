@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.27-stability.9-hybrid]
+
+- Integrate upstream v0.1.27 multi-slot schedules and protocol time-mode support.
+- Retain USB control, optional WWVB 8-bit PWM, manual Carousel, dual-OTA and independent English/Traditional Chinese builds.
+- Migrate legacy single-slot settings and preserve Hybrid RF/Carousel preferences; native protocol frames comply with DST while schedules use native standard offset.
+- Skip conflicting schedules and retain the active transmission; primary slot is used by the physical button.
+- No PCB changes. Pending CI and hardware validation.
+
 ## [0.1.26-stability.8-hybrid]
 
 - Port upstream SoftAP gateway/subnet and World Time offset warning.

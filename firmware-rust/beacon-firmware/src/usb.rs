@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! Bounded newline JSON protocol over the native USB Serial/JTAG console.
 use crate::web::AppState;
-use beacon_core::config::ConfigPatch;
+use beacon_core::config::{ConfigPatch, TransmitRequest};
 use esp_idf_svc::sys::*;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex, atomic::Ordering};
@@ -45,7 +45,7 @@ impl UsbConsole {
                 }
                 self.line.clear(); self.discard = false;
             } else if !self.discard {
-                if self.line.len() < 4096 { self.line.push(b); } else { self.line.clear(); self.discard = true; }
+                if self.line.len() < 8192 { self.line.push(b); } else { self.line.clear(); self.discard = true; }
             }
         }
     }
@@ -58,14 +58,14 @@ fn handle(state: &Arc<Mutex<AppState>>, v: &Value) -> Result<Value,String> {
             let now = unsafe { time(core::ptr::null_mut()) } as u64;
             let start = app.carrier.state.transmit_start_sec.load(Ordering::Relaxed) as u64;
             let duration = app.carrier.state.transmit_duration_sec.load(Ordering::Relaxed) as u64;
-            Ok(json!({"version":env!("CARGO_PKG_VERSION"),"ip":app.ip_address,"wifi_ssid":app.wifi_ssid,"epoch_sec":now,"clock_valid":now>1700000000,"transmitting":tx,"active_station":*app.carrier.state.active_station.lock().unwrap() as u8,"remaining_sec":if tx {duration.saturating_sub(now.saturating_sub(start))}else{0},"config":app.config}))
+            Ok(json!({"version":env!("CARGO_PKG_VERSION"),"ip":app.ip_address,"wifi_ssid":app.wifi_ssid,"epoch_sec":now,"clock_valid":now>1700000000,"transmitting":tx,"active_station":if tx {*app.carrier.state.active_station.lock().unwrap() as u8}else{app.config.primary().station as u8},"active_slot_id":if tx {app.carrier.state.active_slot_id.load(Ordering::Relaxed)} else {app.config.primary().id},"remaining_sec":if tx {duration.saturating_sub(now.saturating_sub(start))}else{0},"config":app.config}))
         }
         "config" => {
             if tx { return Err("Stop broadcast before changing configuration".into()); }
             let patch: ConfigPatch = serde_json::from_value(v["patch"].clone()).map_err(|e|e.to_string())?;
             let mut cfg = app.config.clone(); cfg.apply_patch(patch); cfg.wifi.modem_sleep=false;
-            app.storage.save_config(&cfg)?; app.config=cfg;
-            if !app.ip_address.is_empty() { crate::wifi::apply_wifi_radio_config(&app.config.wifi); }
+            if cfg != app.config { let wifi_changed = cfg.wifi != app.config.wifi; app.storage.save_config(&cfg)?; app.config=cfg;
+            if wifi_changed && !app.ip_address.is_empty() { crate::wifi::apply_wifi_radio_config(&app.config.wifi); } }
             Ok(json!({"saved":true}))
         }
         "time" => {
@@ -81,8 +81,11 @@ fn handle(state: &Arc<Mutex<AppState>>, v: &Value) -> Result<Value,String> {
             if crate::ota::is_ota_in_progress(){return Err("OTA active".into());}
             if unsafe {time(core::ptr::null_mut())} < 1700000000 {return Err("Set clock first".into());}
             let minutes=v["minutes"].as_u64().filter(|m|(1..=120).contains(m)).ok_or("Duration must be 1–120 minutes")?;
-            let mut cfg=app.config.clone(); cfg.carousel_enabled=false;
-            app.carrier.start(&cfg,Some(minutes as u32*60),"usb");
+            let req: TransmitRequest = serde_json::from_value(v.clone()).map_err(|e|e.to_string())?;
+            if let Some(id) = req.slot_id { if app.config.find_slot(id).is_none() { return Err("Unknown slot".into()); } }
+            let slot=app.config.slot_for_manual_broadcast(Some(&req));
+            let carousel=req.carousel.unwrap_or(app.config.carousel_enabled);
+            app.carrier.start_slot(&app.config,&slot,if carousel {None} else {Some(minutes as u32*60)},"usb",carousel);
             Ok(json!({"transmitting":true}))
         }
         "stop" => {app.carrier.stop(false); Ok(json!({"stopped":true}))}

@@ -6,6 +6,7 @@
 //!
 //! ESP32-C3 SuperMini / Custom Carrier Board
 
+use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -151,8 +152,9 @@ fn main() -> anyhow::Result<()> {
             let mut btn_consecutive_low: u8 = 0;
             let mut btn_consecutive_high: u8 = 0;
             let mut last_button_action_ms = 0u32;
-            let mut last_schedule_day = -1i32;
-            let mut last_presync_day = -1i32;
+            let mut last_schedule_day_by_slot: HashMap<u8, i32> = HashMap::new();
+            let mut last_presync_day_by_slot: HashMap<u8, i32> = HashMap::new();
+            let mut last_sched_check_sec = 0u32;
             let mut last_midnight_sync_day = -1i32;
             let mut last_bg_retry_ms = 0u32;
             let mut last_rssi_check_ms = 0u32;
@@ -248,67 +250,42 @@ fn main() -> anyhow::Result<()> {
                     }
                 }
 
-                // Time synchronization & schedule triggers (only when clock is valid and not transmitting)
-                if is_synced && !is_tx {
-                    let current_cfg = {
-                        app_state.lock().map(|a| a.config.clone()).unwrap_or_else(|_| config.clone())
-                    };
-
-                    let offset_sec = current_cfg.station.native_utc_offset_sec() + (current_cfg.offset_hours * 3600);
-                    let local_epoch = (now_sec as i64) + (offset_sec as i64);
-                    let mut tm_val = unsafe { core::mem::zeroed() };
-                    unsafe {
-                        esp_idf_svc::sys::gmtime_r(&(local_epoch as esp_idf_svc::sys::time_t), &mut tm_val);
-                    }
-
-                    // Midnight local time periodic maintenance sync
-                    if tm_val.tm_hour == 0
-                        && tm_val.tm_min == 0
-                        && tm_val.tm_yday != last_midnight_sync_day
-                    {
-                        last_midnight_sync_day = tm_val.tm_yday;
-                        info!("[Schedule] Midnight station local time: triggering NTP maintenance sync.");
-                        if let Some(ref mgr) = sntp {
-                            mgr.request_sync();
+                // Evaluate all slots even while transmitting, so collisions are marked skipped.
+                if is_synced && last_sched_check_sec != now_sec {
+                    last_sched_check_sec = now_sec;
+                    if let Ok(app) = app_state.lock() {
+                        let cfg = &app.config;
+                        let idle = !app.carrier.state.is_transmitting.load(Ordering::Relaxed)
+                            && !crate::ota::is_ota_in_progress();
+                        let primary_epoch = now_sec as i64 + cfg.primary().effective_utc_offset_sec() as i64;
+                        let mut primary_tm = unsafe { core::mem::zeroed() };
+                        unsafe { esp_idf_svc::sys::gmtime_r(&(primary_epoch as esp_idf_svc::sys::time_t), &mut primary_tm); }
+                        if idle && primary_tm.tm_hour == 0 && primary_tm.tm_min == 0 && primary_tm.tm_yday != last_midnight_sync_day {
+                            last_midnight_sync_day = primary_tm.tm_yday;
+                            if let Some(ref mgr) = sntp { mgr.request_sync(); }
                         }
-                    }
-
-
-                    // Scheduled broadcast logic
-                    if current_cfg.schedule_enabled {
-                        // Pre-broadcast NTP sync: 2 minutes prior to broadcast start
-                        let (pre_hour, pre_min) = if current_cfg.broadcast_minute >= 2 {
-                            (current_cfg.broadcast_hour as i32, (current_cfg.broadcast_minute - 2) as i32)
-                        } else {
-                            (((current_cfg.broadcast_hour as i32) + 23) % 24, (current_cfg.broadcast_minute + 58) as i32)
-                        };
-
-                        if tm_val.tm_hour == pre_hour
-                            && tm_val.tm_min == pre_min
-                            && tm_val.tm_yday != last_presync_day
-                        {
-                            last_presync_day = tm_val.tm_yday;
-                            info!(
-                                "[Schedule] Pre-broadcast NTP synchronization window at {:02}:{:02} (2m before {:02}:{:02} broadcast)...",
-                                tm_val.tm_hour, tm_val.tm_min, current_cfg.broadcast_hour, current_cfg.broadcast_minute
-                            );
-                            if let Some(ref mgr) = sntp {
-                                mgr.request_sync();
-                                
+                        for slot in &cfg.schedules {
+                            if !slot.schedule_enabled { continue; }
+                            let local_epoch = now_sec as i64 + slot.effective_utc_offset_sec() as i64;
+                            let mut tm = unsafe { core::mem::zeroed() };
+                            unsafe { esp_idf_svc::sys::gmtime_r(&(local_epoch as esp_idf_svc::sys::time_t), &mut tm); }
+                            let minute = tm.tm_hour * 60 + tm.tm_min;
+                            let start = slot.broadcast_hour as i32 * 60 + slot.broadcast_minute as i32;
+                            let busy = app.carrier.state.is_transmitting.load(Ordering::Relaxed) || crate::ota::is_ota_in_progress();
+                            if minute == (start + 1438) % 1440 && !busy && last_presync_day_by_slot.get(&slot.id) != Some(&tm.tm_yday) {
+                                last_presync_day_by_slot.insert(slot.id, tm.tm_yday);
+                                if let Some(ref mgr) = sntp { mgr.request_sync(); }
                             }
-                        }
-
-                        // Scheduled broadcast trigger
-                        if tm_val.tm_hour == current_cfg.broadcast_hour as i32
-                            && tm_val.tm_min == current_cfg.broadcast_minute as i32
-                            && tm_val.tm_yday != last_schedule_day
-                        {
-                            last_schedule_day = tm_val.tm_yday;
-                            info!(
-                                "[Schedule] Triggering scheduled broadcast at {:02}:{:02} ({} min)...",
-                                tm_val.tm_hour, tm_val.tm_min, current_cfg.broadcast_duration_min
-                            );
-                            if let Ok(app) = app_state.lock() { if !crate::ota::is_ota_in_progress() { app.carrier.start(&app.config, None, "schedule"); } }
+                            if minute == start && last_schedule_day_by_slot.get(&slot.id) != Some(&tm.tm_yday) {
+                                last_schedule_day_by_slot.insert(slot.id, tm.tm_yday);
+                                if !busy {
+                                    // Scheduled slots always use their selected station. Carousel is explicit manual mode.
+                                    app.carrier.start_slot(cfg, slot, None, "schedule", false);
+                                    web::log_diagnostic(&format!("Scheduled slot '{}' started", slot.name));
+                                } else {
+                                    web::log_diagnostic(&format!("Skipped scheduled slot '{}': broadcast or OTA active", slot.name));
+                                }
+                            }
                         }
                     }
                 }
@@ -378,7 +355,7 @@ fn main() -> anyhow::Result<()> {
                                 // Physical button always broadcasts as the current radio station for 15 minutes
                                 let mut cur_cfg = app_state.lock().map(|a| a.config.clone()).unwrap_or_else(|_| config.clone());
                                 cur_cfg.carousel_enabled = false;
-                                if let Ok(app) = app_state.lock() { if !crate::ota::is_ota_in_progress() { app.carrier.start(&cur_cfg, Some(15 * 60), "button"); } }
+                                if let Ok(app) = app_state.lock() { if !crate::ota::is_ota_in_progress() { app.carrier.start_slot(&cur_cfg, cur_cfg.primary(), Some(15 * 60), "button", false); } }
                             } else {
                                 warn!("[Button] Physical sync button pressed, but RTC clock not synchronized to NTP!");
                                 web::log_diagnostic("Sync button pressed: Clock not synchronized. Broadcast blocked.");
