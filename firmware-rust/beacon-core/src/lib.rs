@@ -10,6 +10,7 @@
 pub mod config;
 pub mod datetime;
 pub mod protocols;
+pub mod phase;
 
 /// Parse semver strings such as "v0.1.4" or "0.1.5" into a numeric tuple (major, minor, patch).
 pub fn parse_semver(v: &str) -> (u32, u32, u32) {
@@ -149,6 +150,10 @@ mod tests {
             (6, TimeStation::Bsf),
             (7, TimeStation::Hbg),
             (8, TimeStation::Jg2as),
+            (9, TimeStation::Oma),
+            (10, TimeStation::Rbu),
+            (11, TimeStation::Rtz),
+            (12, TimeStation::Als162),
         ];
 
         for (code, st) in expected {
@@ -164,7 +169,7 @@ mod tests {
             station: Some(255),
             ..Default::default()
         });
-        assert_eq!(cfg.primary().station, TimeStation::Jg2as);
+        assert_eq!(cfg.primary().station, TimeStation::Als162);
 
         // Multi-schedule patch updates slots and enforces unique non-zero IDs
         cfg.apply_patch(ConfigPatch {

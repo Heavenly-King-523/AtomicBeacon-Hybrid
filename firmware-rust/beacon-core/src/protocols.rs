@@ -37,9 +37,13 @@ pub enum TimeStation {
     Bsf = 6,    // Taiwan experimental draft (77.5 kHz)
     Hbg = 7,    // Switzerland historical (75 kHz)
     Jg2as = 8,  // Japan historical, format A only (40 kHz)
+    Oma = 9,    // historical CET time-of-day (50 kHz)
+    Rbu = 10,   // Russia (200/3 kHz)
+    Rtz = 11,   // Russia (50 kHz)
+    Als162 = 12, // France, basic PM time code (162 kHz)
 }
 
-pub const ALL_STATIONS: [TimeStation; 9] = [
+pub const ALL_STATIONS: [TimeStation; 13] = [
     TimeStation::Bpc,
     TimeStation::Wwvb,
     TimeStation::Msf,
@@ -49,6 +53,7 @@ pub const ALL_STATIONS: [TimeStation; 9] = [
     TimeStation::Bsf,
     TimeStation::Hbg,
     TimeStation::Jg2as,
+    TimeStation::Oma, TimeStation::Rbu, TimeStation::Rtz, TimeStation::Als162,
 ];
 
 impl TimeStation {
@@ -63,6 +68,10 @@ impl TimeStation {
             6 => Some(TimeStation::Bsf),
             7 => Some(TimeStation::Hbg),
             8 => Some(TimeStation::Jg2as),
+            9 => Some(TimeStation::Oma),
+            10 => Some(TimeStation::Rbu),
+            11 => Some(TimeStation::Rtz),
+            12 => Some(TimeStation::Als162),
             _ => None,
         }
     }
@@ -78,6 +87,9 @@ impl TimeStation {
             TimeStation::Bsf => 77_500,
             TimeStation::Hbg => 75_000,
             TimeStation::Jg2as => 40_000,
+            TimeStation::Oma | TimeStation::Rtz => 50_000,
+            TimeStation::Rbu => 66_667,
+            TimeStation::Als162 => 162_000,
         }
     }
 
@@ -92,13 +104,22 @@ impl TimeStation {
             TimeStation::Bsf => "BSF (Taiwan draft 77.5 kHz)",
             TimeStation::Hbg => "HBG (Swiss historical 75 kHz)",
             TimeStation::Jg2as => "JG2AS (Japan format A 40 kHz)",
+            TimeStation::Oma => "OMA (historical PM 50 kHz)",
+            TimeStation::Rbu => "RBU (experimental PM 66.667 kHz)",
+            TimeStation::Rtz => "RTZ (experimental PM 50 kHz)",
+            TimeStation::Als162 => "ALS162 (experimental basic PM 162 kHz)",
         }
+    }
+
+    pub fn phase_modulated(&self) -> bool {
+        matches!(self, Self::Oma | Self::Rbu | Self::Rtz | Self::Als162)
     }
 
     pub fn native_utc_offset_sec(&self) -> i32 {
         match self {
             TimeStation::Bpc | TimeStation::Bsf => 28_800,  // CST (UTC+8)
-            TimeStation::Dcf77 | TimeStation::Hbg => 3_600, // CET (UTC+1)
+            TimeStation::Dcf77 | TimeStation::Hbg | TimeStation::Oma | TimeStation::Als162 => 3_600,
+            TimeStation::Rbu | TimeStation::Rtz => 10_800, // CET (UTC+1)
             TimeStation::Jjy40 | TimeStation::Jjy60 | TimeStation::Jg2as => 32_400, // JST (UTC+9)
             TimeStation::Msf | TimeStation::Wwvb => 0,          // UTC
         }
@@ -765,6 +786,9 @@ fn generate_frame_inner(
         TimeStation::Bsf => xmit_bsf(dt, &mut out_level),
         TimeStation::Hbg => xmit_hbg(dt, apply_native_dst, &mut out_level),
         TimeStation::Jg2as => xmit_jg2as(dt, dut1_ms, &mut out_level),
+        // PM stations must use phase::PhaseFrame; this AM-only buffer is
+        // deliberately silent rather than falsely imitating a PM code.
+        TimeStation::Oma | TimeStation::Rbu | TimeStation::Rtz | TimeStation::Als162 => {},
     }
 
     (out_level, num_ticks)

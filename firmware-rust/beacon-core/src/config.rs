@@ -89,7 +89,11 @@ impl BroadcastSlot {
     pub fn effective_utc_offset_sec(&self) -> i32 {
         match self.time_mode {
             TimeMode::Native => self.station.native_utc_offset_sec(),
-            TimeMode::CustomGmt => self.gmt_offset_min * 60,
+            TimeMode::CustomGmt => {
+                if matches!(self.station, TimeStation::Rbu | TimeStation::Rtz) {
+                    self.gmt_offset_min / 60 * 3600
+                } else { self.gmt_offset_min * 60 }
+            },
         }
     }
 
@@ -241,7 +245,7 @@ impl From<AppConfigRaw> for AppConfig {
             schedules,
             wwvb_weak_carrier: raw.wwvb_weak_carrier,
             carousel_enabled: raw.carousel_enabled,
-            carousel_mask: raw.carousel_mask.unwrap_or(0x23) & 0x1ff,
+            carousel_mask: raw.carousel_mask.unwrap_or(0x23) & 0x1fff,
             carousel_duration_min: raw.carousel_duration_min.unwrap_or(15).clamp(1, 60),
             system: raw.system,
             wifi: raw.wifi,
@@ -476,7 +480,7 @@ impl AppConfig {
 
         if let Some(v) = patch.wwvb_weak_carrier { self.wwvb_weak_carrier = v; }
         if let Some(v) = patch.carousel_enabled { self.carousel_enabled = v; }
-        if let Some(v) = patch.carousel_mask { self.carousel_mask = v & 0x1ff; }
+        if let Some(v) = patch.carousel_mask { self.carousel_mask = v & 0x1fff; }
         if let Some(v) = patch.carousel_duration_min { self.carousel_duration_min = v.clamp(1, 60); }
         if let Some(sys) = patch.system {
             if let Some(h) = sys.hostname {
