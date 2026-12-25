@@ -5,7 +5,7 @@
  */
 
 // TimeStation Service Worker (Network-First App Shell, API bypass)
-const CACHE_NAME = 'timestation-pwa-stability8';
+const CACHE_NAME = 'timestation-pwa-stability10';
 
 const STATIC_ASSETS = [
   '/',

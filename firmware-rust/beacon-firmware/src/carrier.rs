@@ -229,6 +229,7 @@ impl CarrierManager {
         } else {
             let tot_dur = duration_sec.unwrap_or(slot.broadcast_duration_min * 60);
             self.state.carousel_enabled.store(false, Ordering::Relaxed);
+            *self.state.carousel_stations.lock().unwrap() = vec![slot.station];
             self.state.carousel_stage_idx.store(0, Ordering::Relaxed);
             self.state.stage_start_sec.store(now_sec, Ordering::Relaxed);
             self.state.stage_duration_sec.store(tot_dur, Ordering::Relaxed);

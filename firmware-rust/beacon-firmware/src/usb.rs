@@ -83,8 +83,9 @@ fn handle(state: &Arc<Mutex<AppState>>, v: &Value) -> Result<Value,String> {
             let minutes=v["minutes"].as_u64().filter(|m|(1..=120).contains(m)).ok_or("Duration must be 1–120 minutes")?;
             let req: TransmitRequest = serde_json::from_value(v.clone()).map_err(|e|e.to_string())?;
             if let Some(id) = req.slot_id { if app.config.find_slot(id).is_none() { return Err("Unknown slot".into()); } }
+            if req.station.is_some_and(|st| beacon_core::protocols::TimeStation::from_u8(st).is_none()) { return Err("Unknown station".into()); }
             let slot=app.config.slot_for_manual_broadcast(Some(&req));
-            let carousel=req.carousel.unwrap_or(app.config.carousel_enabled);
+            let carousel=req.is_carousel();
             app.carrier.start_slot(&app.config,&slot,if carousel {None} else {Some(minutes as u32*60)},"usb",carousel);
             Ok(json!({"transmitting":true}))
         }

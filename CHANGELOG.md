@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27-stability.10-hybrid]
+
+- Fix single-station broadcast selection: transmit the requested station explicitly across USB and Wi-Fi, with Carousel enabled only by an explicit action.
+- Add independent manual station controls without changing daily schedules; use native time for direct selection and schedule buttons for custom GMT.
+- Invalidate the older PWA app shell cache; preserve WWVB weak carrier and existing PCB designs.
+- 修正單站發射可能從 BPC 開始的問題；手動單站、排程與循環發射明確區分。
+
 ## [0.1.27-stability.9-hybrid]
 
 - Integrate upstream v0.1.27 multi-slot schedules and protocol time-mode support.
