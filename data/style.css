@@ -1177,3 +1177,12 @@ select:focus-visible {
     justify-content: space-between;
   }
 }
+
+/* Mutually exclusive transmission modes; status remains visible above. */
+.broadcast-mode-panel[hidden],#manualStartActions[hidden],#webManualAdvanced[hidden],#manualGmtField[hidden]{display:none!important}
+.broadcast-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);margin-bottom:16px}
+.broadcast-mode-tabs button{font:inherit;font-weight:600;font-size:14px;color:var(--text-secondary,var(--text));border:1px solid transparent;border-radius:7px;background:transparent;padding:10px 4px;cursor:pointer;min-width:0}
+.broadcast-mode-tabs button[aria-selected="true"]{background:var(--card-bg,var(--input-bg));border-color:var(--accent);color:var(--accent)}
+.broadcast-mode-panel{display:grid;gap:10px}.broadcast-station-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.broadcast-station-grid label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);padding:9px;border-radius:8px;margin:0;min-width:0;font-size:14px}
+.broadcast-advanced{border-top:1px solid var(--border);padding-top:12px;margin-top:16px}.broadcast-advanced summary{color:var(--accent);font-weight:600;cursor:pointer;margin-bottom:10px}.broadcast-advanced label{display:block;margin:8px 0}.broadcast-advanced #manualGmtField{margin-top:10px}#manualStartActions{margin-top:12px}#manualStartActions button{width:100%}
+@media(max-width:480px){.broadcast-mode-tabs button{font-size:12px}.broadcast-station-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
