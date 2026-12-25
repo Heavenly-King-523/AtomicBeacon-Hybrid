@@ -10,7 +10,7 @@
 
 ## 擴充授時協定 / Extended time codes
 
-BSF (Taiwan draft), HBG (historical), JG2AS (format A only) are experimental, with hardware validation pending. 新增協定尚未實機驗證；詳見 [協定規格與限制 / Profiles and limitations](docs/EXTENDED_PROTOCOLS.md)。
+BSF (Taiwan draft), HBG (historical), JG2AS (format A), OMA, RBU, RTZ and ALS162 (basic PM) are experimental; hardware validation pending. 七種新增協定尚未實機驗證；詳見 [協定規格與限制 / Profiles and limitations](docs/EXTENDED_PROTOCOLS.md)。
 
 ## 選擇語言 / Select your language
 
