@@ -389,8 +389,11 @@ pub fn create_web_server(state: Arc<Mutex<AppState>>) -> Result<EspHttpServer<'s
         if let Some(id) = tx_req.as_ref().and_then(|r| r.slot_id) {
             if app.config.find_slot(id).is_none() { return send_json(req, 400, r#"{"error":"Unknown slot"}"#); }
         }
+        if tx_req.as_ref().and_then(|r| r.station).is_some_and(|st| beacon_core::protocols::TimeStation::from_u8(st).is_none()) {
+            return send_json(req, 400, r#"{"error":"Unknown station"}"#);
+        }
         let slot = app.config.slot_for_manual_broadcast(tx_req.as_ref());
-        let carousel = tx_req.as_ref().and_then(|r| r.carousel).unwrap_or(app.config.carousel_enabled);
+        let carousel = tx_req.as_ref().map(TransmitRequest::is_carousel).unwrap_or(false);
         app.carrier.start_slot(&app.config, &slot, if carousel { None } else { Some(15 * 60) }, "web", carousel);
         send_json(req, 200, r#"{"status":"transmitting"}"#)
     })?;

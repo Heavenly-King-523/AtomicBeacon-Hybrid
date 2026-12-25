@@ -318,4 +318,23 @@ mod tests {
         assert_eq!(cfg, reloaded);
     }
 
+    #[test]
+    fn manual_station_is_explicit_and_carousel_is_opt_in() {
+        let mut cfg = AppConfig::default();
+        cfg.carousel_enabled = true; // migrated legacy preference must not activate Carousel
+        cfg.carousel_mask = 0x3f;
+        for code in 0..6u8 {
+            let req: TransmitRequest = serde_json::from_value(serde_json::json!({
+                "slot_id": 1, "station": code, "time_mode": "native"
+            })).unwrap();
+            assert!(!req.is_carousel());
+            assert_eq!(cfg.slot_for_manual_broadcast(Some(&req)).station, TimeStation::from_u8(code).unwrap());
+            let explicit = TransmitRequest { carousel: Some(false), ..req };
+            assert!(!explicit.is_carousel());
+        }
+        assert!(TransmitRequest { carousel: Some(true), ..Default::default() }.is_carousel());
+        assert!(!TransmitRequest::default().is_carousel());
+        assert_eq!(cfg.primary().station, TimeStation::Bpc);
+    }
+
 }

@@ -323,6 +323,13 @@ pub struct TransmitRequest {
     pub name: Option<String>,
 }
 
+impl TransmitRequest {
+    /// Carousel is a per-request action, never an inherited persistent preference.
+    pub fn is_carousel(&self) -> bool {
+        self.carousel == Some(true)
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct SystemPatch {
     pub hostname: Option<String>,

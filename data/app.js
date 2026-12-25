@@ -56,7 +56,7 @@ let appConfig = null;
 let appStatus = null;
 let schedulesState = [];
 let openSlotIds = new Set();
-let currentFirmwareVersion = '0.1.27-stability.9-hybrid';
+let currentFirmwareVersion = '0.1.27-stability.10-hybrid';
 let latestReleaseData = null;
 let logAutoRefreshInterval = null;
 let statusPollTimer = null;
@@ -439,6 +439,8 @@ function updateStatusDisplay(data) {
     btnStop.disabled = true;
     if (manualSyncBanner) manualSyncBanner.style.display = 'none';
   }
+  const manualSelect = document.getElementById('manualStation');
+  if (manualSelect) manualSelect.disabled = !!data.transmitting;
   updateStopButtonCountdown();
 
   // Update GPIO button diagnostics
@@ -590,11 +592,13 @@ function getPrimarySlot() {
 
 function updateTransmitControls() {
   const primary = getPrimarySlot();
-  const st = STATIONS[primary.station] || STATIONS[0];
+  const choice = Number(document.getElementById('manualStation')?.value ?? -1);
+  const direct = Number.isInteger(choice) && choice >= 0 && choice < STATIONS.length;
+  const st = STATIONS[direct ? choice : primary.station] || STATIONS[0];
   const btnTransmit = document.getElementById('btnTransmit');
   if (btnTransmit) {
-    const label = displaySlotName(primary);
-    btnTransmit.innerText = tr("▶ Broadcast ", "▶ 發射 ") + `${label} (${st.code}, 15m)`;
+    const label = direct ? st.code : displaySlotName(primary) + ' (' + st.code + ')';
+    btnTransmit.innerText = tr("▶ Broadcast ", "▶ 發射 ") + label + ' · 15m';
   }
 }
 
@@ -933,19 +937,36 @@ function deleteScheduleSlot(slotId) {
 
 async function triggerTransmit() {
   const primary = getPrimarySlot();
-  await triggerSlotTransmit(primary.id);
+  const choice = Number(document.getElementById('manualStation')?.value ?? -1);
+  await triggerSlotTransmit(primary.id, false, choice >= 0 ? choice : null);
 }
 
-async function triggerSlotTransmit(slotId, carousel = false) {
+function manualTransmitPayload(slot, carousel = false, directStation = null) {
+  const explicit = directStation !== null;
+  const station = explicit ? directStation : slot.station;
+  if (!Number.isInteger(station) || station < 0 || station >= STATIONS.length) throw new Error('Invalid station');
+  return { slot_id: slot.id, station, carousel: carousel === true,
+    time_mode: explicit ? 'native' : slot.time_mode,
+    gmt_offset_min: explicit ? 0 : slot.gmt_offset_min,
+    ...(explicit ? { name: 'Manual ' + STATIONS[station].code } : {}) };
+}
+
+async function triggerSlotTransmit(slotId, carousel = false, directStation = null) {
   if (carousel && !carouselIds.some(id => document.getElementById(id).checked)) {
     alert(tr('Select at least one Carousel station.','請至少選擇一個循環電波站。')); return;
   }
+  // Capture the selected station before the save or a status refresh can change the UI.
+  const slot = schedulesState.find(s => s.id === slotId);
+  if (!slot) { alert(tr('Read configuration first.','請先讀取設定。')); return; }
+  let payload;
+  try { payload = manualTransmitPayload(slot, carousel, directStation); }
+  catch (e) { alert(e.message); return; }
   if (!(await saveSchedulesConfig())) return;
   try {
     const res = await fetchWithTimeout('/api/transmit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slot_id: slotId, carousel })
+      body: JSON.stringify(payload)
     }, 8000);
     if (!res.ok) throw new Error('Start failed');
     pollStatus();

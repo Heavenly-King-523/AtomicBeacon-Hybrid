@@ -66,7 +66,7 @@ dependencies = [
 
 [[package]]
 name = "beacon-firmware"
-version = "0.1.27-stability.9-hybrid"
+version = "0.1.27-stability.10-hybrid"
 dependencies = [
  "anyhow",
  "beacon-core",
