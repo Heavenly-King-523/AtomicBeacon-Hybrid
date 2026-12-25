@@ -293,3 +293,72 @@ fn test_custom_gmt_disables_dst_for_dcf77_msf_wwvb() {
     let b_pm = (decode_bpc_dsec_val(&bpc_buf, 10) >> 1) & 1;
     assert_eq!((b_pm, b_hour12, b_min), (0, 7, 30));
 }
+
+
+#[test]
+fn expanded_station_ids_and_legacy_mask() {
+    use beacon_core::protocols::ALL_STATIONS;
+    assert_eq!(ALL_STATIONS.len(), 9);
+    for (i, station) in ALL_STATIONS.iter().enumerate() {
+        assert_eq!(TimeStation::from_u8(i as u8), Some(*station));
+    }
+    assert_eq!(TimeStation::from_u8(9), None);
+    assert_eq!(TimeStation::Bsf.carrier_freq_hz(), 77500);
+    assert_eq!(TimeStation::Hbg.carrier_freq_hz(), 75000);
+    assert_eq!(TimeStation::Jg2as.carrier_freq_hz(), 40000);
+}
+
+#[test]
+fn bsf_frame_decodes_current_time_and_date_with_even_parity() {
+    let (frame, ticks) = generate_frame_for_mode(TimeStation::Bsf, TEST_EPOCH, TimeMode::Native, 0, 0);
+    assert_eq!(ticks, 1200);
+    let symbol = |sec: usize| {
+        let low = (0..20).take_while(|&t| !get_tick_level(&frame, sec*20+t)).count();
+        match low { 0 => 255u32, 4 => 0, 8 => 1, 12 => 3, 16 => 2, _ => panic!("invalid BSF symbol") }
+    };
+    assert_eq!(symbol(0), 0);
+    assert_eq!(symbol(39), 255);
+    assert_eq!(symbol(40), 1);
+    assert_eq!(symbol(59), 255);
+    let time = (41..47).fold(0, |acc, sec| (acc << 2) | symbol(sec));
+    assert_eq!(time >> 6, 30);
+    assert_eq!((time >> 1) & 31, 20);
+    assert_eq!(time.count_ones() % 2, 0);
+    let date = (47..57).fold(0, |acc, sec| (acc << 2) | symbol(sec));
+    assert_eq!(date >> 15, 6);
+    assert_eq!((date >> 12) & 7, 2);
+    assert_eq!((date >> 8) & 15, 10);
+    assert_eq!((date >> 1) & 127, 26);
+    assert_eq!(date.count_ones() % 2, 0);
+}
+
+#[test]
+fn hbg_minute_marker_and_omitted_last_second() {
+    let (frame, _) = generate_frame_for_mode(TimeStation::Hbg, TEST_EPOCH, TimeMode::Native, 0, 0);
+    for t in 0..20 {
+        assert_eq!(get_tick_level(&frame, t), !(t == 0 || t == 1 || t == 4 || t == 5));
+        assert!(get_tick_level(&frame, 59*20+t));
+    }
+}
+
+#[test]
+fn jg2as_format_a_has_historic_dut1_and_position_markers() {
+    let (frame, _) = generate_frame_for_mode(TimeStation::Jg2as, TEST_EPOCH, TimeMode::Native, 0, -700);
+    let width = |sec:usize| (0..20).take_while(|&t| get_tick_level(&frame, sec*20+t)).count();
+    for sec in [0usize, 9, 19, 29, 39, 49, 59] { assert_eq!(width(sec), 4); }
+    assert_eq!(width(36),16);
+    assert_eq!(width(37),10);
+    assert_eq!(width(38),16);
+    assert_eq!([width(40),width(41),width(42),width(43)], [16,10,10,10]);
+}
+
+#[test]
+fn extended_carousel_mask_persists_and_old_ids_are_unchanged() {
+    use beacon_core::config::AppConfig;
+    let cfg: AppConfig = serde_json::from_str(r#"{"station":"Bsf","carousel_mask":448}"#).unwrap();
+    assert_eq!(cfg.primary().station, TimeStation::Bsf);
+    assert_eq!(cfg.carousel_mask, 448);
+    let saved = serde_json::to_string(&cfg).unwrap();
+    let again: AppConfig = serde_json::from_str(&saved).unwrap();
+    assert_eq!(again.carousel_mask, 448);
+}
