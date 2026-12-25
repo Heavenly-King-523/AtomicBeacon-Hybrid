@@ -298,14 +298,18 @@ fn test_custom_gmt_disables_dst_for_dcf77_msf_wwvb() {
 #[test]
 fn expanded_station_ids_and_legacy_mask() {
     use beacon_core::protocols::ALL_STATIONS;
-    assert_eq!(ALL_STATIONS.len(), 9);
+    assert_eq!(ALL_STATIONS.len(), 13);
     for (i, station) in ALL_STATIONS.iter().enumerate() {
         assert_eq!(TimeStation::from_u8(i as u8), Some(*station));
     }
-    assert_eq!(TimeStation::from_u8(9), None);
+    assert_eq!(TimeStation::from_u8(13), None);
     assert_eq!(TimeStation::Bsf.carrier_freq_hz(), 77500);
     assert_eq!(TimeStation::Hbg.carrier_freq_hz(), 75000);
     assert_eq!(TimeStation::Jg2as.carrier_freq_hz(), 40000);
+    assert_eq!(TimeStation::Oma.carrier_freq_hz(), 50000);
+    assert_eq!(TimeStation::Rbu.carrier_freq_hz(), 66667);
+    assert_eq!(TimeStation::Rtz.carrier_freq_hz(), 50000);
+    assert_eq!(TimeStation::Als162.carrier_freq_hz(), 162000);
 }
 
 #[test]
@@ -361,4 +365,18 @@ fn extended_carousel_mask_persists_and_old_ids_are_unchanged() {
     let saved = serde_json::to_string(&cfg).unwrap();
     let again: AppConfig = serde_json::from_str(&saved).unwrap();
     assert_eq!(again.carousel_mask, 448);
+}
+
+#[test]
+fn pm_station_dispatch_does_not_fake_am_and_mask_persists() {
+    use beacon_core::{config::AppConfig, phase::generate_phase_frame};
+    for station in [TimeStation::Oma, TimeStation::Rbu, TimeStation::Rtz, TimeStation::Als162] {
+        assert!(station.phase_modulated());
+        assert!(generate_phase_frame(station, TEST_EPOCH, TimeMode::Native, 0, 0).is_some());
+        let (am, _) = generate_frame_for_mode(station, TEST_EPOCH, TimeMode::Native, 0, 0);
+        assert!(am.iter().all(|&v| v == 0));
+    }
+    let cfg: AppConfig = serde_json::from_str(r#"{"station":"Als162","carousel_mask":8191}"#).unwrap();
+    assert_eq!(cfg.primary().station, TimeStation::Als162);
+    assert_eq!(cfg.carousel_mask, 8191);
 }
