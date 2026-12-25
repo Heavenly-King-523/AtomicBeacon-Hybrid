@@ -123,7 +123,7 @@ jobs:
               release-assets/SHA256SUMS-*.txt \
               release-assets/USB-Control-*.html \
               --verify-tag \
-              --title "AtomicBeacon-Hybrid $tag" \
+              --title "ESP32 Multiband 6 Time Signal Transmitter $tag" \
               --notes "Two independent variants: zh-TW (Traditional Chinese) and en (English). Each includes its own factory BIN, OTA BIN, USB control HTML and SHA256 checksums. Build from commit $GITHUB_SHA. Pre-release until physical hardware verification." \
               --prerelease
           elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
@@ -146,7 +146,7 @@ jobs:
               release-assets/SHA256SUMS-*.txt \
               release-assets/USB-Control-*.html \
               --target "$GITHUB_SHA" \
-              --title "AtomicBeacon-Hybrid $tag" \
+              --title "ESP32 Multiband 6 Time Signal Transmitter $tag" \
               --notes-file release-notes.md \
               --prerelease
           else
