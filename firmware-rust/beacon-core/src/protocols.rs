@@ -34,15 +34,21 @@ pub enum TimeStation {
     Dcf77 = 3,  // Germany (77.5 kHz, 60s frame)
     Jjy40 = 4,  // Japan East (40.0 kHz, 60s frame)
     Jjy60 = 5,  // Japan West (60.0 kHz, 60s frame)
+    Bsf = 6,    // Taiwan experimental draft (77.5 kHz)
+    Hbg = 7,    // Switzerland historical (75 kHz)
+    Jg2as = 8,  // Japan historical, format A only (40 kHz)
 }
 
-pub const ALL_STATIONS: [TimeStation; 6] = [
+pub const ALL_STATIONS: [TimeStation; 9] = [
     TimeStation::Bpc,
     TimeStation::Wwvb,
     TimeStation::Msf,
     TimeStation::Dcf77,
     TimeStation::Jjy40,
     TimeStation::Jjy60,
+    TimeStation::Bsf,
+    TimeStation::Hbg,
+    TimeStation::Jg2as,
 ];
 
 impl TimeStation {
@@ -54,6 +60,9 @@ impl TimeStation {
             3 => Some(TimeStation::Dcf77),
             4 => Some(TimeStation::Jjy40),
             5 => Some(TimeStation::Jjy60),
+            6 => Some(TimeStation::Bsf),
+            7 => Some(TimeStation::Hbg),
+            8 => Some(TimeStation::Jg2as),
             _ => None,
         }
     }
@@ -66,6 +75,9 @@ impl TimeStation {
             TimeStation::Jjy60 => 60_000,
             TimeStation::Msf => 60_000,
             TimeStation::Wwvb => 60_000,
+            TimeStation::Bsf => 77_500,
+            TimeStation::Hbg => 75_000,
+            TimeStation::Jg2as => 40_000,
         }
     }
 
@@ -77,14 +89,17 @@ impl TimeStation {
             TimeStation::Dcf77 => "DCF77 (Germany 77.5 kHz)",
             TimeStation::Jjy40 => "JJY40 (Japan 40.0 kHz)",
             TimeStation::Jjy60 => "JJY60 (Japan 60.0 kHz)",
+            TimeStation::Bsf => "BSF (Taiwan draft 77.5 kHz)",
+            TimeStation::Hbg => "HBG (Swiss historical 75 kHz)",
+            TimeStation::Jg2as => "JG2AS (Japan format A 40 kHz)",
         }
     }
 
     pub fn native_utc_offset_sec(&self) -> i32 {
         match self {
-            TimeStation::Bpc => 28_800,  // CST (UTC+8)
-            TimeStation::Dcf77 => 3_600, // CET (UTC+1)
-            TimeStation::Jjy40 | TimeStation::Jjy60 => 32_400, // JST (UTC+9)
+            TimeStation::Bpc | TimeStation::Bsf => 28_800,  // CST (UTC+8)
+            TimeStation::Dcf77 | TimeStation::Hbg => 3_600, // CET (UTC+1)
+            TimeStation::Jjy40 | TimeStation::Jjy60 | TimeStation::Jg2as => 32_400, // JST (UTC+9)
             TimeStation::Msf | TimeStation::Wwvb => 0,          // UTC
         }
     }
@@ -667,6 +682,67 @@ fn xmit_wwvb(
     }
 }
 
+
+// Taiwan LF draft: BSMI 2010 §2.11; detailed field interpretation cross-checked
+// against https://en.wikipedia.org/wiki/BSF_(time_service).
+// Public-service payload intentionally zero; no alerts or leap announcements.
+fn xmit_bsf(dt: TsigDateTime, out: &mut [u8; TIMEPROTO_MAX_LEVEL_BYTES]) {
+    let mut symbols = [0u8; 60];
+    symbols[39] = TSIG_WAVEFORM_SYNC_MARKER;
+    symbols[40] = 1;
+    symbols[59] = TSIG_WAVEFORM_SYNC_MARKER;
+    let time = ((dt.min as u16) << 5) | dt.hour as u16;
+    let time = (time << 1) | (time.count_ones() as u16 & 1);
+    for i in 0..6 { symbols[41 + i] = ((time >> (10-2*i)) & 3) as u8; }
+    let date = ((dt.day as u32) << 14) | ((dt.dow as u32) << 11)
+        | ((dt.mon as u32) << 7) | (dt.year % 100) as u32;
+    let date = (date << 1) | (date.count_ones() & 1);
+    for i in 0..10 { symbols[47+i] = ((date >> (18-2*i)) & 3) as u8; }
+    for (sec, &sym) in symbols.iter().enumerate() {
+        let low = match sym { 0 => 4, 1 => 8, 3 => 12, 2 => 16, _ => 0 };
+        for tick in 0..TSIG_TICKS_PER_SEC { set_bit(out, sec*TSIG_TICKS_PER_SEC+tick, tick >= low); }
+    }
+}
+
+// Historical HBG, ITU-R TF.583-5 Figure 17 (reserved parity positions set to
+// zero in this documented profile). Local time describes the upcoming minute.
+fn xmit_hbg(dt: TsigDateTime, native: bool, out: &mut [u8; TIMEPROTO_MAX_LEVEL_BYTES]) {
+    xmit_dcf77(dt, 0, native, out);
+    let utc = datetime::parse_timestamp(dt.timestamp - 3_600_000.0);
+    let mut until = u32::MAX;
+    let dst = native && datetime::is_eu_dst(&utc, &mut until);
+    let local = datetime::parse_timestamp(dt.timestamp + if dst { 3_600_000.0 } else { 0.0 });
+    // Minute, hour, noon/midnight markers: 2, 3, or 4 interruptions.
+    let count = if local.min != 0 { 2 } else if local.hour % 12 == 0 { 4 } else { 3 };
+    for t in 0..20 { set_bit(out, t, !(t / 4 < count && t % 4 < 2)); }
+    for sec in [20usize, 28, 35, 58] {
+        for t in 0..20 { set_bit(out, sec*20+t, t >= 2); }
+    }
+    for t in 0..20 { set_bit(out, 16*20+t, t >= if native && until <= 720 {4} else {2}); }
+}
+
+// Historical experimental JG2AS format A, ITU-R TF.583-4 Fig.5.
+// Format B voice/call-sign periods are not simulated (A continuously).
+fn xmit_jg2as(dt: TsigDateTime, dut1_ms: i16, out: &mut [u8; TIMEPROTO_MAX_LEVEL_BYTES]) {
+    let mut bits = [0u8; 60];
+    for sec in [0usize, 9, 19, 29, 39, 49, 59] { bits[sec] = TSIG_WAVEFORM_SYNC_MARKER; }
+    let groups = [
+        (1usize, (dt.min / 10) as u16, 3usize), (5, (dt.min % 10) as u16, 4),
+        (12, (dt.hour / 10) as u16, 2), (15, (dt.hour % 10) as u16, 4),
+        (22, dt.doy / 100, 2), (25, dt.doy / 10 % 10, 4), (30, dt.doy % 10, 4),
+    ];
+    for (start, value, width) in groups {
+        for i in 0..width { bits[start+i] = ((value >> (width-1-i)) & 1) as u8; }
+    }
+    let dut = (dut1_ms / 100).clamp(-8, 8);
+    bits[36] = (dut >= 0) as u8; bits[37] = (dut < 0) as u8; bits[38] = bits[36];
+    for i in 0..4 { bits[40+i] = ((dut.unsigned_abs() >> (3-i)) & 1) as u8; }
+    for (sec, &b) in bits.iter().enumerate() {
+        let high = match b { TSIG_WAVEFORM_SYNC_MARKER => 4, 1 => 10, _ => 16 };
+        for t in 0..20 { set_bit(out, sec*20+t, t < high); }
+    }
+}
+
 fn generate_frame_inner(
     station: TimeStation,
     epoch_sec: u64,
@@ -686,6 +762,9 @@ fn generate_frame_inner(
         TimeStation::Jjy40 | TimeStation::Jjy60 => xmit_jjy(dt, dut1_ms, &mut out_level),
         TimeStation::Msf => xmit_msf(dt, dut1_ms, apply_native_dst, &mut out_level),
         TimeStation::Wwvb => xmit_wwvb(dt, dut1_ms, apply_native_dst, &mut out_level),
+        TimeStation::Bsf => xmit_bsf(dt, &mut out_level),
+        TimeStation::Hbg => xmit_hbg(dt, apply_native_dst, &mut out_level),
+        TimeStation::Jg2as => xmit_jg2as(dt, dut1_ms, &mut out_level),
     }
 
     (out_level, num_ticks)
@@ -720,3 +799,4 @@ pub fn generate_frame(
     let total_offset_sec = station.native_utc_offset_sec() + user_offset_sec;
     generate_frame_inner(station, epoch_sec, total_offset_sec, true, dut1_ms)
 }
+

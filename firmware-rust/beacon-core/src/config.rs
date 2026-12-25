@@ -179,7 +179,7 @@ pub struct AppConfig {
     pub schedules: Vec<BroadcastSlot>,
     pub wwvb_weak_carrier: bool,
     pub carousel_enabled: bool,
-    pub carousel_mask: u8,
+    pub carousel_mask: u16,
     pub carousel_duration_min: u32,
 
     pub system: SystemConfig,
@@ -192,7 +192,7 @@ struct AppConfigRaw {
     schedules: Option<Vec<BroadcastSlot>>,
     wwvb_weak_carrier: bool,
     carousel_enabled: bool,
-    carousel_mask: Option<u8>,
+    carousel_mask: Option<u16>,
     carousel_duration_min: Option<u32>,
     system: SystemConfig,
     wifi: WifiConfig,
@@ -241,7 +241,7 @@ impl From<AppConfigRaw> for AppConfig {
             schedules,
             wwvb_weak_carrier: raw.wwvb_weak_carrier,
             carousel_enabled: raw.carousel_enabled,
-            carousel_mask: raw.carousel_mask.unwrap_or(0x23) & 0x3f,
+            carousel_mask: raw.carousel_mask.unwrap_or(0x23) & 0x1ff,
             carousel_duration_min: raw.carousel_duration_min.unwrap_or(15).clamp(1, 60),
             system: raw.system,
             wifi: raw.wifi,
@@ -299,7 +299,7 @@ pub struct ConfigPatch {
     pub schedules: Option<Vec<BroadcastSlotPatch>>,
     pub wwvb_weak_carrier: Option<bool>,
     pub carousel_enabled: Option<bool>,
-    pub carousel_mask: Option<u8>,
+    pub carousel_mask: Option<u16>,
     pub carousel_duration_min: Option<u32>,
     // Legacy single-schedule patch fields targeting `schedules[0]` when `schedules` is omitted
     pub station: Option<u8>,
@@ -476,7 +476,7 @@ impl AppConfig {
 
         if let Some(v) = patch.wwvb_weak_carrier { self.wwvb_weak_carrier = v; }
         if let Some(v) = patch.carousel_enabled { self.carousel_enabled = v; }
-        if let Some(v) = patch.carousel_mask { self.carousel_mask = v & 0x3f; }
+        if let Some(v) = patch.carousel_mask { self.carousel_mask = v & 0x1ff; }
         if let Some(v) = patch.carousel_duration_min { self.carousel_duration_min = v.clamp(1, 60); }
         if let Some(sys) = patch.system {
             if let Some(h) = sys.hostname {
@@ -546,3 +546,4 @@ impl AppConfig {
         slot
     }
 }
+
