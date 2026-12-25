@@ -32,6 +32,8 @@ const MIN_GMT_OFFSET_MIN = -12 * 60;
 const MAX_GMT_OFFSET_MIN = 14 * 60;
 
 let isTransmitting = false;
+let webTxMode = 'single';
+let manualStationInitialized = false;
 let broadcastAutoSaveTimer = null;
 let broadcastAlertTimer = null;
 let activeBroadcastSavePromise = null;
@@ -56,7 +58,7 @@ let appConfig = null;
 let appStatus = null;
 let schedulesState = [];
 let openSlotIds = new Set();
-let currentFirmwareVersion = '0.1.27-stability.10-hybrid';
+let currentFirmwareVersion = '0.1.27-stability.11-hybrid';
 let latestReleaseData = null;
 let logAutoRefreshInterval = null;
 let statusPollTimer = null;
@@ -299,6 +301,7 @@ function loadConfigToForm(cfg) {
 
   // Multi-schedule broadcast slots
   schedulesState = normalizeLoadedSchedules(cfg);
+  if (!manualStationInitialized && schedulesState.length) { document.getElementById('manualStation').value = String(schedulesState[0].station); manualStationInitialized = true; }
   document.getElementById("weakWwvb").checked = !!cfg.wwvb_weak_carrier;
   document.getElementById("carouselDuration").value = cfg.carousel_duration_min ?? 15;
   carouselIds.forEach((id,i) => document.getElementById(id).checked = !!((cfg.carousel_mask ?? 35) & (1 << i)));
@@ -475,7 +478,7 @@ function updateStatusDisplay(data) {
     }
   }
 
-  document.getElementById('btnCarousel').disabled = !!data.transmitting;
+  updateTransmitControls();
   document.querySelectorAll('.slot-tx-btn').forEach(btn => {
     btn.disabled = !!data.transmitting;
   });
@@ -590,15 +593,36 @@ function getPrimarySlot() {
   }, 1);
 }
 
+function setBroadcastMode(mode) {
+  if (!['single','carousel','schedule'].includes(mode)) return;
+  webTxMode = mode;
+  const panels = {single:'webSingle',carousel:'webCarousel',schedule:'schedulesCard'};
+  for (const key of Object.keys(panels)) {
+    const active = mode === key;
+    const tab = document.querySelector('[data-broadcast-mode="'+key+'"]');
+    tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
+    document.getElementById(panels[key]).hidden = !active;
+  }
+  document.getElementById('webManualAdvanced').hidden = mode === 'schedule';
+  document.getElementById('manualStartActions').hidden = mode === 'schedule';
+  updateTransmitControls();
+}
+
+function updateManualTimeMode() {
+  document.getElementById('manualGmtField').hidden = document.getElementById('manualTimeMode').value !== 'custom_gmt';
+}
+
 function updateTransmitControls() {
-  const primary = getPrimarySlot();
-  const choice = Number(document.getElementById('manualStation')?.value ?? -1);
-  const direct = Number.isInteger(choice) && choice >= 0 && choice < STATIONS.length;
-  const st = STATIONS[direct ? choice : primary.station] || STATIONS[0];
-  const btnTransmit = document.getElementById('btnTransmit');
-  if (btnTransmit) {
-    const label = direct ? st.code : displaySlotName(primary) + ' (' + st.code + ')';
-    btnTransmit.innerText = tr("▶ Broadcast ", "▶ 發射 ") + label + ' · 15m';
+  const choice = Number(document.getElementById('manualStation')?.value ?? 0);
+  const st = STATIONS[choice] || STATIONS[0];
+  const count = carouselIds.filter(id=>document.getElementById(id)?.checked).length;
+  const duration = Number(document.getElementById('carouselDuration')?.value) || 0;
+  const total = document.getElementById('webCarouselTotal');
+  if (total) total.textContent = tr('Total: ','合計：') + count + tr(' stations · ',' 站 · ') + count*duration + tr(' min',' 分鐘');
+  const button = document.getElementById('btnTransmit');
+  if (button) {
+    button.innerText = webTxMode === 'carousel' ? tr('▶ Start Carousel','▶ 開始循環發射') : tr('▶ Broadcast ','▶ 發射 ') + st.code + ' · 15m';
+    button.disabled = isTransmitting || (webTxMode === 'carousel' && count === 0);
   }
 }
 
@@ -807,7 +831,6 @@ function renderSchedulesList() {
             </div>
 
             <div class="slot-footer">
-              <button type="button" class="btn btn-success btn-sm slot-tx-btn" data-action="transmit" data-slot-id="${slot.id}"${isTransmitting ? ' disabled' : ''}>▶ Broadcast Now (15m)</button>
               ${isPrimary
                 ? '<span class="slot-primary-hint">Primary slot (bedside button &amp; standby clock)</span>'
                 : `<button type="button" class="btn btn-danger btn-sm" data-action="delete" data-slot-id="${slot.id}">🗑 Delete Slot</button>`}
@@ -937,21 +960,25 @@ function deleteScheduleSlot(slotId) {
 
 async function triggerTransmit() {
   const primary = getPrimarySlot();
-  const choice = Number(document.getElementById('manualStation')?.value ?? -1);
-  await triggerSlotTransmit(primary.id, false, choice >= 0 ? choice : null);
+  const carousel = webTxMode === 'carousel';
+  const choice = carousel ? carouselIds.findIndex(id => document.getElementById(id).checked) : Number(document.getElementById('manualStation').value);
+  const mode = document.getElementById('manualTimeMode').value;
+  const gmt = mode === 'native' ? 0 : Number(document.getElementById('manualGmt').value);
+  if (!Number.isInteger(gmt) || gmt % 15 || gmt < -720 || gmt > 840) { alert(tr('Invalid GMT offset','GMT 時差不合法')); return; }
+  await triggerSlotTransmit(primary.id, carousel, choice, {mode, gmt});
 }
 
-function manualTransmitPayload(slot, carousel = false, directStation = null) {
+function manualTransmitPayload(slot, carousel = false, directStation = null, manualTime = null) {
   const explicit = directStation !== null;
   const station = explicit ? directStation : slot.station;
   if (!Number.isInteger(station) || station < 0 || station >= STATIONS.length) throw new Error('Invalid station');
   return { slot_id: slot.id, station, carousel: carousel === true,
-    time_mode: explicit ? 'native' : slot.time_mode,
-    gmt_offset_min: explicit ? 0 : slot.gmt_offset_min,
-    ...(explicit ? { name: 'Manual ' + STATIONS[station].code } : {}) };
+    time_mode: explicit ? (manualTime?.mode ?? 'native') : slot.time_mode,
+    gmt_offset_min: explicit ? (manualTime?.gmt ?? 0) : slot.gmt_offset_min,
+    ...(explicit ? { name: carousel ? 'Carousel' : 'Manual ' + STATIONS[station].code } : {}) };
 }
 
-async function triggerSlotTransmit(slotId, carousel = false, directStation = null) {
+async function triggerSlotTransmit(slotId, carousel = false, directStation = null, manualTime = null) {
   if (carousel && !carouselIds.some(id => document.getElementById(id).checked)) {
     alert(tr('Select at least one Carousel station.','請至少選擇一個循環電波站。')); return;
   }
@@ -959,7 +986,7 @@ async function triggerSlotTransmit(slotId, carousel = false, directStation = nul
   const slot = schedulesState.find(s => s.id === slotId);
   if (!slot) { alert(tr('Read configuration first.','請先讀取設定。')); return; }
   let payload;
-  try { payload = manualTransmitPayload(slot, carousel, directStation); }
+  try { payload = manualTransmitPayload(slot, carousel, directStation, manualTime); }
   catch (e) { alert(e.message); return; }
   if (!(await saveSchedulesConfig())) return;
   try {
@@ -1714,6 +1741,7 @@ function initPwaInstall() {
 function initDashboard() {
   if (dashboardInitialized) return;
   dashboardInitialized = true;
+  document.querySelectorAll('[data-broadcast-mode]').forEach(tab => tab.addEventListener('keydown', e => { const keys=['single','carousel','schedule']; let i=keys.indexOf(webTxMode); if(e.key==='ArrowRight')i=(i+1)%3;else if(e.key==='ArrowLeft')i=(i+2)%3;else if(e.key==='Home')i=0;else if(e.key==='End')i=2;else return;e.preventDefault();setBroadcastMode(keys[i]);document.querySelector('[data-broadcast-mode][aria-selected="true"]').focus(); }));
 
   // Register Service Worker for PWA Standalone App support
   if ('serviceWorker' in navigator) {
